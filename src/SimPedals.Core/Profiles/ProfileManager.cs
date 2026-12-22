@@ -254,8 +254,9 @@ public sealed class ProfileManager
 
     public static string SanitizeFileName(string name)
     {
-        var invalid = Path.GetInvalidFileNameChars();
-        var chars = name.Trim().Select(c => invalid.Contains(c) ? '_' : c).ToArray();
+        // Windows-Regeln immer anwenden, damit Profildateien zwischen Systemen austauschbar bleiben
+        var invalid = Path.GetInvalidFileNameChars().Concat("\\/:*?\"<>|").ToHashSet();
+        var chars = name.Trim().Select(c => invalid.Contains(c) || char.IsControl(c) ? '_' : c).ToArray();
         var s = new string(chars).Trim('.', ' ');
         return s.Length == 0 ? "Profil" : s;
     }
