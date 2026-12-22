@@ -1,0 +1,169 @@
+<UserControl x:Class="SimPedals.App.Views.CalibrationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:SimPedals.App.Wpf"
+             xmlns:vm="clr-namespace:SimPedals.App.ViewModels"
+             xmlns:views="clr-namespace:SimPedals.App.Views">
+
+    <UserControl.Resources>
+        <!-- Eine Karte pro Pedal -->
+        <DataTemplate DataType="{x:Type vm:PedalEditorViewModel}">
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Style="{StaticResource H2}" Text="{Binding Title}"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock Text="{l:L cal.live}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding LiveText}" FontWeight="SemiBold" Margin="6,0,12,0" VerticalAlignment="Center"/>
+                            <ProgressBar Width="140" Height="10" Minimum="0" Maximum="100" Value="{Binding LivePercent, Mode=OneWay}"
+                                         VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="260"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <!-- Assistent -->
+                            <Border Background="{DynamicResource SurfaceAlt}" CornerRadius="6" Padding="10" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="{l:L cal.wizard.start}" Command="{Binding StartWizardCommand}" Style="{StaticResource AccentButton}"/>
+                                        <Button Content="{l:L cal.wizard.capture}" Command="{Binding CaptureCommand}" Margin="8,0,0,0"/>
+                                        <Button Content="{l:L cal.wizard.apply}" Command="{Binding ApplyWizardCommand}" Margin="8,0,0,0"/>
+                                        <Button Content="{l:L cal.wizard.cancel}" Command="{Binding CancelWizardCommand}" Margin="8,0,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding WizardMessage}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                               Visibility="{Binding WizardActive, Converter={StaticResource BoolToVis}}"/>
+                                    <ProgressBar Height="6" Minimum="0" Maximum="1" Value="{Binding WizardProgress, Mode=OneWay}" Margin="0,6,0,0"
+                                                 Visibility="{Binding WizardActive, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Manuelle Min/Max-Werte -->
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="200"/>
+                                    <ColumnDefinition Width="110"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition/>
+                                    <RowDefinition/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="{l:L cal.rawMin}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                                <TextBox Grid.Row="0" Grid.Column="1" Margin="0,2"
+                                         Text="{Binding RawMin, UpdateSourceTrigger=LostFocus, StringFormat=0}"/>
+                                <Button Grid.Row="0" Grid.Column="2" Content="{l:L cal.fromLive}" Command="{Binding SetMinFromLiveCommand}"
+                                        HorizontalAlignment="Left" Margin="8,2,0,2"/>
+                                <TextBlock Grid.Row="1" Text="{l:L cal.rawMax}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                                <TextBox Grid.Row="1" Grid.Column="1" Margin="0,2"
+                                         Text="{Binding RawMax, UpdateSourceTrigger=LostFocus, StringFormat=0}"/>
+                                <Button Grid.Row="1" Grid.Column="2" Content="{l:L cal.fromLive}" Command="{Binding SetMaxFromLiveCommand}"
+                                        HorizontalAlignment="Left" Margin="8,2,0,2"/>
+                            </Grid>
+
+                            <views:SliderRow Label="{l:L cal.deadStart}" Value="{Binding DeadzoneStartPct, Mode=TwoWay}" Minimum="0" Maximum="50" Step="0.5" Unit="%"/>
+                            <views:SliderRow Label="{l:L cal.deadEnd}" Value="{Binding DeadzoneEndPct, Mode=TwoWay}" Minimum="0" Maximum="50" Step="0.5" Unit="%"/>
+                            <views:SliderRow Label="{l:L cal.saturation}" Value="{Binding SaturationPct, Mode=TwoWay}" Minimum="10" Maximum="100" Step="1" Unit="%"/>
+                            <views:SliderRow Label="{l:L cal.sensitivity}" Value="{Binding Sensitivity, Mode=TwoWay}" Minimum="0.2" Maximum="5" Step="0.05"/>
+
+                            <CheckBox Content="{l:L cal.invert}" IsChecked="{Binding Invert, Mode=TwoWay}" Margin="0,6,0,0"/>
+
+                            <CheckBox Content="{l:L cal.curveEnable}" IsChecked="{Binding CurveEnabled, Mode=TwoWay}" Margin="0,6,0,0"/>
+                            <StackPanel IsEnabled="{Binding CurveEnabled}">
+                                <views:SliderRow Label="{l:L cal.curve25}" Value="{Binding Curve1, Mode=TwoWay}" Minimum="0" Maximum="100" Step="1" Unit="%"/>
+                                <views:SliderRow Label="{l:L cal.curve50}" Value="{Binding Curve2, Mode=TwoWay}" Minimum="0" Maximum="100" Step="1" Unit="%"/>
+                                <views:SliderRow Label="{l:L cal.curve75}" Value="{Binding Curve3, Mode=TwoWay}" Minimum="0" Maximum="100" Step="1" Unit="%"/>
+                            </StackPanel>
+
+                            <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Bad}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"/>
+
+                            <Button Content="{l:L cal.reset}" Command="{Binding ResetCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                        </StackPanel>
+
+                        <!-- Kennlinien-Vorschau -->
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                            <TextBlock Text="{l:L cal.curvePreview}" Style="{StaticResource Muted}"/>
+                            <views:CurvePreview Height="240" Margin="0,4,0,0"
+                                                Curve="{Binding CurvePoints}"
+                                                MarkerX="{Binding MarkerX}" MarkerY="{Binding MarkerY}"
+                                                ShowMarker="{Binding ShowMarker}"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Style="{StaticResource Title}" Text="{l:L nav.calibration}"/>
+
+            <!-- Allgemein / ESP32-Abgleich -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <WrapPanel>
+                        <Button Content="{l:L cal.save}" Command="{Binding SaveCommand}" Style="{StaticResource AccentButton}" Margin="0,0,8,0"/>
+                        <Button Content="{l:L cal.sendToDevice}" Command="{Binding SendCommand}" Margin="0,0,8,0"/>
+                        <Button Content="{l:L cal.loadFromDevice}" Command="{Binding LoadCommand}" Margin="0,0,8,0"/>
+                        <CheckBox Content="{l:L cal.clutchEnabled}" IsChecked="{Binding ClutchEnabled, Mode=TwoWay}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding SyncMessage}" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Pedals}"/>
+
+            <!-- Bremse: Loadcell -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Text="{l:L cal.lc.title}"/>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,8" Text="{l:L cal.lc.hint}"/>
+
+                    <WrapPanel>
+                        <Button Content="{l:L cal.lc.tare}" Command="{Binding TareCommand}" Margin="0,0,8,6"/>
+                    </WrapPanel>
+
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="110"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="{l:L cal.lc.known}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="0" Grid.Column="1" Margin="0,2" Text="{Binding KnownKg, UpdateSourceTrigger=LostFocus}"/>
+
+                        <TextBlock Grid.Row="1" Text="{l:L cal.lc.unloaded}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding UnloadedText}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Button Grid.Row="1" Grid.Column="2" Content="{l:L cal.lc.capture}" Command="{Binding CaptureUnloadedCommand}"
+                                HorizontalAlignment="Left" Margin="8,2,0,2"/>
+
+                        <TextBlock Grid.Row="2" Text="{l:L cal.lc.loaded}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding LoadedText}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Button Grid.Row="2" Grid.Column="2" Content="{l:L cal.lc.capture}" Command="{Binding CaptureLoadedCommand}"
+                                HorizontalAlignment="Left" Margin="8,2,0,2"/>
+
+                        <TextBlock Grid.Row="3" Text="{l:L cal.lc.counts}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="3" Grid.Column="1" Margin="0,2" Text="{Binding CountsPerKg, UpdateSourceTrigger=LostFocus, StringFormat=0.0}"/>
+                        <Button Grid.Row="3" Grid.Column="2" Content="{l:L cal.lc.compute}" Command="{Binding ComputeCountsCommand}"
+                                HorizontalAlignment="Left" Margin="8,2,0,2"/>
+                    </Grid>
+
+                    <TextBlock Text="{Binding LoadcellMessage}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

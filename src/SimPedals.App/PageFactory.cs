@@ -12,6 +12,7 @@ public static class PageFactory
         return new PageViewModel[]
         {
             new DashboardViewModel(core),
+            new CalibrationViewModel(core, services),
             // weitere Seiten folgen
         };
     }
