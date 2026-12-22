@@ -1,0 +1,31 @@
+<UserControl x:Class="SimPedals.App.Views.MotorCommonPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:SimPedals.App.Wpf"
+             xmlns:views="clr-namespace:SimPedals.App.Views">
+    <!-- DataContext: MotorViewModelBase -->
+    <StackPanel>
+        <Grid>
+            <TextBlock Style="{StaticResource H2}" Text="{Binding Title}"/>
+            <CheckBox HorizontalAlignment="Right" Content="{l:L mot.enabled}" IsChecked="{Binding Enabled, Mode=TwoWay}"/>
+        </Grid>
+
+        <Grid Margin="0,8,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <ProgressBar Style="{StaticResource MotorBar}" Height="10" Minimum="0" Maximum="100" Value="{Binding LevelPercent, Mode=OneWay}"/>
+                <TextBlock Text="{Binding StatusText}" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+            </StackPanel>
+            <Button Grid.Column="1" Content="{l:L mot.test}" Command="{Binding TestCommand}" Margin="12,0,0,0" VerticalAlignment="Top"/>
+        </Grid>
+
+        <views:SliderRow Label="{l:L mot.intensity}" Value="{Binding Intensity, Mode=TwoWay}" Minimum="0" Maximum="100" Step="1" Unit="%"/>
+        <views:SliderRow Label="{l:L mot.min}" Value="{Binding MinIntensity, Mode=TwoWay}" Minimum="0" Maximum="100" Step="1" Unit="%"/>
+        <views:SliderRow Label="{l:L mot.max}" Value="{Binding MaxIntensity, Mode=TwoWay}" Minimum="0" Maximum="100" Step="1" Unit="%"/>
+        <views:SliderRow Label="{l:L mot.freq}" Value="{Binding FrequencyHz, Mode=TwoWay}" Minimum="0" Maximum="60" Step="1" Unit="Hz"/>
+        <views:SliderRow Label="{l:L mot.response}" Value="{Binding Response, Mode=TwoWay}" Minimum="0.2" Maximum="5" Step="0.05"/>
+    </StackPanel>
+</UserControl>

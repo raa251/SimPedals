@@ -13,6 +13,7 @@ public static class PageFactory
         {
             new DashboardViewModel(core),
             new CalibrationViewModel(core, services),
+            new MotorsViewModel(core),
             // weitere Seiten folgen
         };
     }

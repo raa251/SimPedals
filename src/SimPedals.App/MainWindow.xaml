@@ -14,6 +14,7 @@
         <!-- Seiten (ViewModel -> View) -->
         <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><views:DashboardView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:CalibrationViewModel}"><views:CalibrationView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MotorsViewModel}"><views:MotorsView/></DataTemplate>
 
 
         <Style x:Key="NoticeBar" TargetType="Border">

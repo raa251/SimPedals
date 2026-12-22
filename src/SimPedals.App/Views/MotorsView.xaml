@@ -1,0 +1,74 @@
+<UserControl x:Class="SimPedals.App.Views.MotorsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:SimPedals.App.Wpf"
+             xmlns:views="clr-namespace:SimPedals.App.Views">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Style="{StaticResource Title}" Text="{l:L nav.motors}"/>
+
+            <!-- Sicherheit -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <WrapPanel>
+                        <CheckBox Content="{l:L mot.master}" IsChecked="{Binding MasterEnabled, Mode=TwoWay}" VerticalAlignment="Center"/>
+                        <Button Content="{l:L mot.stopTests}" Command="{Binding StopTestsCommand}" Margin="16,0,0,0"/>
+                    </WrapPanel>
+                    <views:SliderRow Label="{l:L mot.globalMax}" Value="{Binding GlobalMax, Mode=TwoWay}" Minimum="0" Maximum="100" Step="1" Unit="%" Margin="0,8,0,0"/>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Text="{l:L mot.safetyHint}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Bremse / ABS -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12" DataContext="{Binding Brake}">
+                <StackPanel>
+                    <views:MotorCommonPanel/>
+                    <TextBlock Style="{StaticResource Muted}" Text="{l:L mot.brake.abs}" Margin="0,10,0,2"/>
+                    <views:SliderRow Label="{l:L mot.brake.absThreshold}" Value="{Binding AbsThresholdPct, Mode=TwoWay}" Minimum="0" Maximum="100" Step="1" Unit="%"/>
+                    <CheckBox Content="{l:L mot.brake.hard}" IsChecked="{Binding HardBrakingEnabled, Mode=TwoWay}" Margin="0,6,0,0"/>
+                    <StackPanel IsEnabled="{Binding HardBrakingEnabled}">
+                        <views:SliderRow Label="{l:L mot.brake.hardThreshold}" Value="{Binding HardBrakingThresholdPct, Mode=TwoWay}" Minimum="30" Maximum="100" Step="1" Unit="%"/>
+                        <views:SliderRow Label="{l:L mot.brake.hardIntensity}" Value="{Binding HardBrakingIntensity, Mode=TwoWay}" Minimum="0" Maximum="100" Step="1" Unit="%"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Gas / TC -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12" DataContext="{Binding Gas}">
+                <StackPanel>
+                    <views:MotorCommonPanel/>
+                    <TextBlock Style="{StaticResource Muted}" Text="{l:L mot.gas.tc}" Margin="0,10,0,2"/>
+                    <views:SliderRow Label="{l:L mot.gas.tcThreshold}" Value="{Binding TcThresholdPct, Mode=TwoWay}" Minimum="0" Maximum="100" Step="1" Unit="%"/>
+                    <CheckBox Content="{l:L mot.gas.wheelspin}" IsChecked="{Binding WheelspinEnabled, Mode=TwoWay}" Margin="0,6,0,0"/>
+                    <StackPanel IsEnabled="{Binding WheelspinEnabled}">
+                        <views:SliderRow Label="{l:L mot.gas.wheelspinThreshold}" Value="{Binding WheelspinThreshold, Mode=TwoWay}" Minimum="0.05" Maximum="5" Step="0.05"/>
+                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Text="{l:L mot.gas.wheelspinHint}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Kupplung -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12" DataContext="{Binding Clutch}">
+                <StackPanel>
+                    <views:MotorCommonPanel/>
+                    <TextBlock Style="{StaticResource Muted}" Text="{l:L mot.clutch.bite}" Margin="0,10,0,2"/>
+                    <views:SliderRow Label="{l:L mot.clutch.bitePoint}" Value="{Binding BitePointPct, Mode=TwoWay}" Minimum="0" Maximum="100" Step="1" Unit="%"/>
+                    <views:SliderRow Label="{l:L mot.clutch.biteWidth}" Value="{Binding BiteWidthPct, Mode=TwoWay}" Minimum="1" Maximum="50" Step="1" Unit="%"/>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Text="{l:L mot.clutch.hint}"/>
+
+                    <CheckBox Content="{l:L mot.clutch.full}" IsChecked="{Binding FullPressEnabled, Mode=TwoWay}" Margin="0,8,0,0"/>
+                    <StackPanel IsEnabled="{Binding FullPressEnabled}">
+                        <views:SliderRow Label="{l:L mot.clutch.fullThreshold}" Value="{Binding FullPressThresholdPct, Mode=TwoWay}" Minimum="50" Maximum="100" Step="1" Unit="%"/>
+                        <views:SliderRow Label="{l:L mot.clutch.fullIntensity}" Value="{Binding FullPressIntensity, Mode=TwoWay}" Minimum="0" Maximum="100" Step="1" Unit="%"/>
+                    </StackPanel>
+
+                    <CheckBox Content="{l:L mot.clutch.shift}" IsChecked="{Binding ShiftPulseEnabled, Mode=TwoWay}" Margin="0,8,0,0"/>
+                    <StackPanel IsEnabled="{Binding ShiftPulseEnabled}">
+                        <views:SliderRow Label="{l:L mot.clutch.shiftMs}" Value="{Binding ShiftPulseMs, Mode=TwoWay}" Minimum="20" Maximum="500" Step="10" Unit="ms"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

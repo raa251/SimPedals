@@ -64,6 +64,7 @@ public sealed class AppCore : IDisposable
     private readonly SynchronizationContext? _ui;
     private readonly AxisFilter _fGas = new(), _fBrake = new(), _fClutch = new();
     private readonly object _controllerLock = new();
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
 
     private IGameController _controller;
     private string _controllerBackendId = "";
@@ -331,6 +332,14 @@ public sealed class AppCore : IDisposable
         _axisTest = frame == null ? null : new AxisTest(frame.Value, Stopwatch.GetTimestamp() + 3 * Stopwatch.Frequency);
     }
 
+    // ---- Motortest ---------------------------------------------------------------------------------
+
+    /// <summary>Startet einen Motortest (unabhaengig vom Spiel). Wirkt nur bei verbundenem ESP32 und eingeschaltetem Hauptschalter.</summary>
+    public void TestMotor(MotorId motor, double seconds = 1.5) =>
+        Haptics.StartTest(motor, _clock.Elapsed.TotalSeconds, seconds);
+
+    public bool IsMotorTesting(MotorId motor) => Haptics.IsTesting(motor, _clock.Elapsed.TotalSeconds);
+
     // ---- Controller --------------------------------------------------------------------------------
 
     /// <summary>Controller-Backend sofort neu verbinden (z. B. nach vJoy-Installation oder Konfiguration).</summary>
@@ -370,9 +379,9 @@ public sealed class AppCore : IDisposable
 
     private void OutputLoop()
     {
-        var sw = Stopwatch.StartNew();
-        var last = 0.0;
-        var next = 0.0;
+        var sw = _clock;
+        var last = sw.Elapsed.TotalSeconds;
+        var next = last;
 
         while (_running)
         {
