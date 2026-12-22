@@ -14,6 +14,8 @@ public static class PageFactory
             new DashboardViewModel(core),
             new CalibrationViewModel(core, services),
             new MotorsViewModel(core),
+            new TelemetryViewModel(core),
+            new ControllerViewModel(core, services),
             // weitere Seiten folgen
         };
     }

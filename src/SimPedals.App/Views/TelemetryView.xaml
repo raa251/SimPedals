@@ -1,0 +1,61 @@
+<UserControl x:Class="SimPedals.App.Views.TelemetryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:SimPedals.App.Wpf"
+             xmlns:views="clr-namespace:SimPedals.App.Views">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Style="{StaticResource Title}" Text="{l:L nav.telemetry}"/>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <CheckBox Content="{l:L tel.enable}" IsChecked="{Binding Enabled, Mode=TwoWay}"/>
+                    <views:SliderRow Label="{l:L tel.staleAfter}" Value="{Binding StaleSeconds, Mode=TwoWay}" Minimum="0.2" Maximum="10" Step="0.1" Unit="s" Margin="0,8,0,0"/>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Text="{l:L tel.hint}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Header}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="200"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Muted}"/>
+                                    <Ellipse Grid.Column="1" Style="{StaticResource StatusDot}" Margin="0,0,8,0"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Value}" FontWeight="SemiBold"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding Message}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Text="{l:L tel.values}"/>
+                    <ItemsControl ItemsSource="{Binding Rows}" Margin="0,6,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="200"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Muted}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -15,6 +15,8 @@
         <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><views:DashboardView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:CalibrationViewModel}"><views:CalibrationView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:MotorsViewModel}"><views:MotorsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TelemetryViewModel}"><views:TelemetryView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ControllerViewModel}"><views:ControllerView/></DataTemplate>
 
 
         <Style x:Key="NoticeBar" TargetType="Border">

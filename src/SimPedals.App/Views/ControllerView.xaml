@@ -1,0 +1,97 @@
+<UserControl x:Class="SimPedals.App.Views.ControllerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:SimPedals.App.Wpf"
+             xmlns:views="clr-namespace:SimPedals.App.Views">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Style="{StaticResource Title}" Text="{l:L nav.controller}"/>
+
+            <!-- Status + Zuordnung -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" DataContext="{Binding Backend}">
+                        <Ellipse Style="{StaticResource StatusDot}" Margin="0,0,8,0"/>
+                        <TextBlock Text="{Binding Value}" FontWeight="SemiBold"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Message}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                    <WrapPanel>
+                        <Button Content="{l:L ctl.reconnect}" Command="{Binding ReconnectCommand}" Margin="0,0,8,0"/>
+                        <Button Content="{l:L ctl.openPanel}" Command="{Binding OpenPanelCommand}"/>
+                    </WrapPanel>
+
+                    <TextBlock Style="{StaticResource H2}" Text="{l:L ctl.mapping}" Margin="0,14,0,6"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="{l:L ctl.device}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="0" Grid.Column="1" Margin="0,2" ItemsSource="{Binding DeviceIds}" SelectedItem="{Binding DeviceId, Mode=TwoWay}"/>
+                        <TextBlock Grid.Row="1" Text="{l:L ctl.gas}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,2" ItemsSource="{Binding Axes}" SelectedItem="{Binding GasAxis, Mode=TwoWay}"/>
+                        <TextBlock Grid.Row="2" Text="{l:L ctl.brake}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,2" ItemsSource="{Binding Axes}" SelectedItem="{Binding BrakeAxis, Mode=TwoWay}"/>
+                        <TextBlock Grid.Row="3" Text="{l:L ctl.clutch}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="3" Grid.Column="1" Margin="0,2" ItemsSource="{Binding Axes}" SelectedItem="{Binding ClutchAxis, Mode=TwoWay}"/>
+                    </Grid>
+                    <TextBlock Text="{Binding MappingError}" Foreground="{DynamicResource Bad}" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Visibility="{Binding HasMappingError, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Achsentest -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Text="{l:L ctl.test}"/>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Text="{l:L ctl.testHint}" Margin="0,4,0,8"/>
+                    <WrapPanel>
+                        <CheckBox Content="{l:L ctl.testActive}" IsChecked="{Binding TestActive, Mode=TwoWay}" Margin="0,0,16,0"/>
+                        <CheckBox Content="{l:L ctl.sweep}" IsChecked="{Binding Sweep, Mode=TwoWay}"/>
+                    </WrapPanel>
+                    <views:SliderRow Label="{l:L ctl.gas}" Value="{Binding TestGas, Mode=TwoWay}" Minimum="0" Maximum="100" Step="1" Unit="%" IsEnabled="{Binding TestActive}"/>
+                    <views:SliderRow Label="{l:L ctl.brake}" Value="{Binding TestBrake, Mode=TwoWay}" Minimum="0" Maximum="100" Step="1" Unit="%" IsEnabled="{Binding TestActive}"/>
+                    <views:SliderRow Label="{l:L ctl.clutch}" Value="{Binding TestClutch, Mode=TwoWay}" Minimum="0" Maximum="100" Step="1" Unit="%" IsEnabled="{Binding TestActive}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Was wird geschrieben / was sieht Windows -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Text="{l:L ctl.written}"/>
+                    <Grid Margin="0,6,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200"/><ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/><RowDefinition/><RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="{l:L ctl.gas}" Style="{StaticResource Muted}"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding OutGas}" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Row="1" Text="{l:L ctl.brake}" Style="{StaticResource Muted}"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OutBrake}" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Row="2" Text="{l:L ctl.clutch}" Style="{StaticResource Muted}"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding OutClutch}" FontWeight="SemiBold"/>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource H2}" Text="{l:L ctl.windowsSees}"/>
+                    <TextBlock Text="{Binding ProbeText}" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                    <TextBlock Text="{Binding ProbeName}" Style="{StaticResource Muted}" TextWrapping="Wrap"/>
+                    <WrapPanel Margin="0,8,0,0">
+                        <TextBlock Text="X " Style="{StaticResource Muted}"/><TextBlock Text="{Binding ReadX}" Margin="0,0,14,0"/>
+                        <TextBlock Text="Y " Style="{StaticResource Muted}"/><TextBlock Text="{Binding ReadY}" Margin="0,0,14,0"/>
+                        <TextBlock Text="Z " Style="{StaticResource Muted}"/><TextBlock Text="{Binding ReadZ}" Margin="0,0,14,0"/>
+                        <TextBlock Text="Rx " Style="{StaticResource Muted}"/><TextBlock Text="{Binding ReadR}" Margin="0,0,14,0"/>
+                        <TextBlock Text="Ry " Style="{StaticResource Muted}"/><TextBlock Text="{Binding ReadU}" Margin="0,0,14,0"/>
+                        <TextBlock Text="Rz " Style="{StaticResource Muted}"/><TextBlock Text="{Binding ReadV}"/>
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0" Text="{l:L ctl.probeHint}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
