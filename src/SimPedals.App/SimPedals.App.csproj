@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12.0</LangVersion>
+    <RootNamespace>SimPedals.App</RootNamespace>
+    <AssemblyName>SimPedals</AssemblyName>
+    <!-- vJoyInterface.dll ist 64 Bit -->
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationIcon />
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SimPedals.Core\SimPedals.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12.0</LangVersion>
+    <RootNamespace>SimPedals.Core</RootNamespace>
+    <AssemblyName>SimPedals.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Einzige externe Abhaengigkeit: USB-Serial (Vorgabe: System.IO.Ports) -->
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>
