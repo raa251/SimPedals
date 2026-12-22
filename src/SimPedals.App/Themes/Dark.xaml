@@ -1,0 +1,31 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Dunkles Simracing-Design. Alle Farben als Brushes, damit das Theme zur Laufzeit getauscht werden kann. -->
+    <SolidColorBrush x:Key="Bg" Color="#0F1115"/>
+    <SolidColorBrush x:Key="Surface" Color="#181B22"/>
+    <SolidColorBrush x:Key="SurfaceAlt" Color="#222733"/>
+    <SolidColorBrush x:Key="Border" Color="#2E3442"/>
+    <SolidColorBrush x:Key="Text" Color="#E8EBF2"/>
+    <SolidColorBrush x:Key="TextMuted" Color="#8E97AB"/>
+    <SolidColorBrush x:Key="Accent" Color="#2F81F7"/>
+    <SolidColorBrush x:Key="AccentHover" Color="#58A0FF"/>
+    <SolidColorBrush x:Key="Ok" Color="#3FB950"/>
+    <SolidColorBrush x:Key="Warn" Color="#E3B341"/>
+    <SolidColorBrush x:Key="Bad" Color="#F85149"/>
+    <SolidColorBrush x:Key="Idle" Color="#5B6478"/>
+    <SolidColorBrush x:Key="GasColor" Color="#3FB950"/>
+    <SolidColorBrush x:Key="BrakeColor" Color="#F85149"/>
+    <SolidColorBrush x:Key="ClutchColor" Color="#58A6FF"/>
+
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#222733"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#E8EBF2"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#222733"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#E8EBF2"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#2F81F7"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#2A3550"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#E8EBF2"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}" Color="#6B7488"/>
+
+</ResourceDictionary>

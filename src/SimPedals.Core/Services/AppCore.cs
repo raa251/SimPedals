@@ -90,12 +90,13 @@ public sealed class AppCore : IDisposable
         ISerialTransportFactory? serialFactory = null,
         IEnumerable<ITelemetryAdapter>? adapters = null,
         Func<string, IGameController>? controllerFactory = null,
-        ILog? log = null)
+        ILog? log = null,
+        SynchronizationContext? uiContext = null)
     {
         Paths = paths ?? new AppPaths();
         FileLog = log as FileLog ?? (log == null ? new FileLog(Paths.LogDirectory) : null);
         Log = log ?? FileLog!;
-        _ui = SynchronizationContext.Current;
+        _ui = uiContext ?? SynchronizationContext.Current;
         _controllerFactory = controllerFactory ?? GameControllerFactory.Create;
 
         Settings = new AppSettings();
@@ -331,6 +332,9 @@ public sealed class AppCore : IDisposable
     }
 
     // ---- Controller --------------------------------------------------------------------------------
+
+    /// <summary>Controller-Backend sofort neu verbinden (z. B. nach vJoy-Installation oder Konfiguration).</summary>
+    public void ReconnectController() => EnsureController(0, force: true);
 
     private void EnsureController(double nowSeconds, bool force)
     {
