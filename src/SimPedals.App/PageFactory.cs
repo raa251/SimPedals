@@ -11,7 +11,8 @@ public static class PageFactory
     {
         return new PageViewModel[]
         {
-            // Seiten werden schrittweise ergaenzt
+            new DashboardViewModel(core),
+            // weitere Seiten folgen
         };
     }
 }

@@ -1,0 +1,121 @@
+<UserControl x:Class="SimPedals.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:SimPedals.App.Wpf">
+
+    <UserControl.Resources>
+
+        <!-- Karte eines Pedals: bei nicht verfuegbarem Pedal ausgegraut -->
+        <Style x:Key="GaugeCard" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Available}" Value="False">
+                    <Setter Property="Opacity" Value="0.55"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Style="{StaticResource Title}" Text="{l:L nav.dashboard}"/>
+
+            <Grid Height="360">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- GAS -->
+                <Border Grid.Column="0" Style="{StaticResource GaugeCard}" DataContext="{Binding Gas}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource H2}"/>
+                            <TextBlock Text="{Binding PercentText}" Style="{StaticResource BigValue}" Foreground="{DynamicResource GasColor}"/>
+                        </StackPanel>
+                        <ProgressBar Grid.Row="1" Orientation="Vertical" Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}"
+                                     Style="{StaticResource GasBar}" Width="64" Margin="0,12"/>
+                        <StackPanel Grid.Row="2">
+                            <TextBlock Text="{Binding RawText}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding DetailText}" Style="{StaticResource Muted}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource Warn}" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- BREMSE -->
+                <Border Grid.Column="1" Style="{StaticResource GaugeCard}" DataContext="{Binding Brake}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource H2}"/>
+                            <TextBlock Text="{Binding PercentText}" Style="{StaticResource BigValue}" Foreground="{DynamicResource BrakeColor}"/>
+                        </StackPanel>
+                        <ProgressBar Grid.Row="1" Orientation="Vertical" Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}"
+                                     Style="{StaticResource BrakeBar}" Width="64" Margin="0,12"/>
+                        <StackPanel Grid.Row="2">
+                            <TextBlock Text="{Binding RawText}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding DetailText}" Style="{StaticResource Muted}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource Warn}" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- KUPPLUNG -->
+                <Border Grid.Column="2" Style="{StaticResource GaugeCard}" DataContext="{Binding Clutch}" Margin="0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource H2}"/>
+                            <TextBlock Text="{Binding PercentText}" Style="{StaticResource BigValue}" Foreground="{DynamicResource ClutchColor}"/>
+                        </StackPanel>
+                        <ProgressBar Grid.Row="1" Orientation="Vertical" Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}"
+                                     Style="{StaticResource ClutchBar}" Width="64" Margin="0,12"/>
+                        <StackPanel Grid.Row="2">
+                            <TextBlock Text="{Binding RawText}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding DetailText}" Style="{StaticResource Muted}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource Warn}" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Statusuebersicht -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="{l:L dash.status}" Style="{StaticResource H2}"/>
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,5,16,5">
+                                    <Ellipse Style="{StaticResource StatusDot}"/>
+                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Muted}" Margin="8,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Value}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
