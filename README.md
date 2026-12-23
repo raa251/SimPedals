@@ -13,12 +13,29 @@ Windows-Desktopanwendung (C# / .NET 8 / WPF / MVVM) für selbstgebaute Simracing
 > Die WPF-Oberfläche, vJoy, die winmm-Rückmeldung und die Spiel-Offsets wurden **nicht** auf einem echten Windows-Rechner
 > ausgeführt. Offene Punkte stehen am Ende dieser Datei. Bitte beim ersten Start gegenprüfen und Fehler melden.
 
+## Installation (einfach)
+
+**Variante A – fertiges Paket (empfohlen, kein .NET nötig):**
+
+1. Auf GitHub unter *Actions → Build → neuester Lauf → Artifacts* (oder unter *Releases*, sobald ein Release-Tag `v*` existiert) die Datei **`SimPedals-win-x64.zip`** herunterladen.
+2. ZIP komplett entpacken.
+3. **`Install.bat`** doppelklicken. Das Skript kopiert die App nach `%LOCALAPPDATA%\Programs\SimPedals`, legt Verknüpfungen auf dem Desktop und im Startmenü an, weist auf vJoy hin (falls es fehlt) und startet das Programm.
+4. Entfernen: `Uninstall.bat` aus dem Installationsordner. Einstellungen und Profile bleiben auf Wunsch erhalten.
+
+Ohne Installation geht es auch: im entpackten Ordner direkt `SimPedals.exe` starten.
+
+**Variante B – aus dem Quellcode:** Repository herunterladen und **`Install-aus-Quellcode.bat`** doppelklicken. Das Skript installiert bei Bedarf das .NET-8-SDK über `winget`, baut die App und ruft danach die Installation auf.
+
+Danach nur noch manuell: vJoy installieren und konfigurieren, COM-Port bzw. Einstellungen in der App wählen (siehe unten).
+
+> Das Paket wird vom GitHub-Workflow `.github/workflows/build.yml` auf einem Windows-Server gebaut (Build, Tests, Publish). Ob dieser Workflow bereits erfolgreich durchgelaufen ist, siehe den *Actions*-Tab. Die Skripte wurden nicht auf einem echten Windows-System ausgeführt.
+
 ## Voraussetzungen
 
 | Was | Version / Hinweis |
 |---|---|
 | Windows | 10 oder 11, 64 Bit |
-| .NET 8 SDK | zum Bauen; zum Ausführen genügt die .NET 8 Desktop Runtime |
+| .NET 8 SDK | nur zum Bauen aus dem Quellcode; das fertige Paket bringt die Laufzeit mit (self-contained) |
 | ESP32-Firmware | muss das Protokoll aus [docs/PROTOCOL.md](docs/PROTOCOL.md) sprechen (**nicht Teil dieses Repos**) |
 | USB-Treiber | ESP32-C3 meldet sich meist als USB-JTAG/Serial (CDC) und braucht unter Windows 10/11 normalerweise keinen Zusatztreiber. Bei Boards mit CP210x- oder CH340-Chip den Hersteller-Treiber installieren. |
 | vJoy | siehe unten |

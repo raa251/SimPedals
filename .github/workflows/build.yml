@@ -1,0 +1,52 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore SimPedals.sln
+
+      - name: Build
+        run: dotnet build SimPedals.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet test tests/SimPedals.Tests/SimPedals.Tests.csproj -c Release --no-build
+
+      - name: Publish (self-contained, win-x64)
+        run: dotnet publish src/SimPedals.App/SimPedals.App.csproj -c Release -r win-x64 --self-contained true -o dist/SimPedals
+
+      - name: Add installer scripts
+        shell: pwsh
+        run: |
+          Copy-Item installer/Install.bat dist/SimPedals/
+          Copy-Item installer/Uninstall.bat dist/SimPedals/
+          Copy-Item README.md dist/SimPedals/
+          Compress-Archive -Path dist/SimPedals -DestinationPath SimPedals-win-x64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SimPedals-win-x64
+          path: SimPedals-win-x64.zip
+
+      - name: Release (nur bei Tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: SimPedals-win-x64.zip
