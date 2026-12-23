@@ -33,6 +33,7 @@ public sealed record PedalSnapshot
     public bool LoadcellCalibrated { get; init; }
     public double BrakePercent { get; init; }
     public bool Hx711Ready { get; init; }
+    public bool Hx711Slow { get; init; }
     public int ClutchRaw { get; init; }
     public bool ClutchPresent { get; init; }
     public double ClutchPercent { get; init; }
@@ -482,6 +483,7 @@ public sealed class AppCore : IDisposable
             LoadcellCalibrated = profile.LoadcellCalibrated,
             BrakePercent = brake * 100,
             Hx711Ready = device?.Hx711Ready ?? false,
+            Hx711Slow = IsSlowHx711(device),
             ClutchRaw = device?.ClutchRaw ?? 0,
             ClutchPresent = device?.ClutchPresent ?? false,
             ClutchPercent = (clutch ?? 0) * 100,
@@ -516,6 +518,7 @@ public sealed class AppCore : IDisposable
         else
         {
             if (device != null && !device.Hx711Ready) list.Add(new Notice("warn.hx711", true));
+            if (IsSlowHx711(device)) list.Add(new Notice("info.hx711Slow", false));
             if (device != null && !device.ClutchPresent) list.Add(new Notice("info.noClutch", false));
         }
 
@@ -527,6 +530,9 @@ public sealed class AppCore : IDisposable
         if (tel.State == TelemetryState.Error) list.Add(new Notice("warn.telemetry", true, tel.Message));
         return list;
     }
+
+    /// <summary>HX711 arbeitet, aber mit 10 SPS statt 80 SPS.</summary>
+    private static bool IsSlowHx711(DeviceTelemetry? d) => d is { Hx711Ready: true, Hx711Rate: > 0 and < 40 };
 
     // ---- Winmm Timer -------------------------------------------------------------------------------
 

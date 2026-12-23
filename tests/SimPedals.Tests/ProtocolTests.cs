@@ -25,6 +25,13 @@ public class JsonLineParserTests
     }
 
     [Fact]
+    public void ReadsOptionalHx711Rate()
+    {
+        Assert.True(JsonLineParser.TryParse("{\"type\":\"telemetry\",\"gasRaw\":1,\"brakeRaw\":279000,\"hx711Ready\":true,\"hx711Rate\":10}", Now, out var msg, out _));
+        Assert.Equal(10, Assert.IsType<TelemetryMessage>(msg).Telemetry.Hx711Rate, 3);
+    }
+
+    [Fact]
     public void MissingOptionalFieldsFallBackToSafeValues()
     {
         Assert.True(JsonLineParser.TryParse("{\"type\":\"telemetry\",\"gasRaw\":10,\"brakeRaw\":20}", Now, out var msg, out _));

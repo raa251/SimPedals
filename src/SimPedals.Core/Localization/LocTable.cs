@@ -35,6 +35,7 @@ conn.disconnected | Getrennt | Disconnected
 ctrl.notConnected | Nicht verbunden | Not connected
 ctrl.problem | Problem | Problem
 hx.ready | Bereit | Ready
+hx.readySlow | Bereit (10 Hz) | Ready (10 Hz)
 hx.notReady | Nicht bereit | Not ready
 gauge.gas | GAS | THROTTLE
 gauge.brake | BREMSE | BRAKE
@@ -54,6 +55,7 @@ gauge.disabledInProfile | Im Profil deaktiviert | Disabled in profile
 warn.noDevice | ESP32 nicht verbunden | ESP32 not connected
 warn.noData | Keine Pedaldaten vom ESP32 | No pedal data from the ESP32
 warn.hx711 | HX711 nicht bereit - Bremse liefert keine Werte | HX711 not ready - brake delivers no values
+info.hx711Slow | HX711 laeuft mit niedriger Abtastrate (10 Hz) - Bremse funktioniert, 80 Hz reagieren schneller | HX711 runs at a low sample rate (10 Hz) - brake works, 80 Hz responds faster
 info.noClutch | Kupplung nicht angeschlossen - Achse und Motor sind deaktiviert | Clutch not connected - axis and motor are disabled
 warn.calibGas | Gas: Kalibrierung ungueltig | Throttle: invalid calibration
 warn.calibBrake | Bremse: Kalibrierung ungueltig | Brake: invalid calibration

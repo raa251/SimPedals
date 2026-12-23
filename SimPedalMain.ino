@@ -54,6 +54,10 @@ const int CLUTCH_PRESENT_THRESHOLD = 100;
 const unsigned long TELEMETRY_INTERVAL = 20;
 const unsigned long MOTOR_TIMEOUT = 1000;
 
+// HX711 gilt erst als ausgefallen, wenn so lange kein neuer Wert kam
+// (bei 10 SPS kommt alle 100 ms ein Wert, bei 80 SPS alle 12,5 ms)
+const unsigned long HX711_TIMEOUT = 500;
+
 // ---------------- OBJECTS ----------------
 
 HX711 scale;
@@ -89,6 +93,9 @@ int clutchRaw = 0;
 
 long brakeRaw = 0;
 float brakeKg = 0;
+
+unsigned long lastHxSample = 0;  // 0 = noch nie ein Wert empfangen
+float hxRate = 0;                // gemessene Abtastrate in Hz
 
 int gasAxis = 0;
 int clutchAxis = 0;
@@ -326,8 +333,10 @@ void processCommand(String input) {
   // Tare loadcell
   if (strcmp(command, "tare") == 0) {
 
-    if (scale.is_ready()) {
+    // Bei 10 SPS ist selten sofort ein Wert da: kurz warten
+    if (scale.wait_ready_timeout(500)) {
       scale.tare(10);
+      lastHxSample = millis();  // Tara blockiert, kein Ausfall
       Serial.println("{\"type\":\"tareDone\"}");
     } else {
       Serial.println("{\"type\":\"error\",\"message\":\"HX711 not ready\"}");
@@ -409,7 +418,10 @@ void sendTelemetry() {
   doc["brakeKg"] = brakeKg;
   doc["brakeAxis"] = brakeAxis;
 
-  doc["hx711Ready"] = scale.is_ready();
+  doc["hx711Ready"] =
+    lastHxSample != 0 &&
+    millis() - lastHxSample < HX711_TIMEOUT;
+  doc["hx711Rate"] = (int)(hxRate + 0.5f);
 
   serializeJson(doc, Serial);
   Serial.println();
@@ -453,7 +465,7 @@ void setup() {
 
   delay(500);
 
-  Serial.println("{\"type\":\"ready\",\"firmware\":\"1.0.0\"}");
+  Serial.println("{\"type\":\"ready\",\"firmware\":\"1.1.0\"}");
 }
 
 // ---------------- MAIN LOOP ----------------
@@ -491,6 +503,14 @@ void loop() {
 
   // Read loadcell
   if (scale.is_ready()) {
+    unsigned long now = millis();
+    unsigned long interval = now - lastHxSample;
+    if (lastHxSample != 0 && interval > 0 && interval < HX711_TIMEOUT) {
+      float rate = 1000.0f / interval;
+      hxRate = hxRate == 0 ? rate : hxRate * 0.9f + rate * 0.1f;
+    }
+    lastHxSample = now;
+
     brakeRaw = scale.get_value(1);
 
     if (cfg.loadcellCountsPerKg != 0) {

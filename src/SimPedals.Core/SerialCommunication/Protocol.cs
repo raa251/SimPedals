@@ -85,7 +85,9 @@ public static class JsonLineParser
         var clutchPresent = GetBool(root, "clutchPresent") ?? false;
         var hx711Ready = GetBool(root, "hx711Ready") ?? false;
 
-        message = new TelemetryMessage(new DeviceTelemetry(gasRaw, gasAxis, clutchRaw, clutchPresent, clutchAxis, brakeRaw, brakeKg, brakeAxis, hx711Ready, nowUtc));
+        var hx711Rate = TryDouble(root, "hx711Rate", out var rate) && rate > 0 ? rate : 0;
+
+        message = new TelemetryMessage(new DeviceTelemetry(gasRaw, gasAxis, clutchRaw, clutchPresent, clutchAxis, brakeRaw, brakeKg, brakeAxis, hx711Ready, nowUtc, hx711Rate));
         return true;
     }
 

@@ -90,4 +90,5 @@ public sealed record DeviceTelemetry(
     double BrakeKg,
     int BrakeAxis,
     bool Hx711Ready,
-    DateTime ReceivedUtc);
+    DateTime ReceivedUtc,
+    double Hx711Rate = 0); // Hz, 0 = unbekannt

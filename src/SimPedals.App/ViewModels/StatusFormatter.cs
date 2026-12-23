@@ -58,6 +58,7 @@ public static class StatusFormatter
     public static (string, StatusLevel) Hx711(PedalSnapshot s)
     {
         if (!s.HasPedalData) return ("–", StatusLevel.Idle);
+        if (s.Hx711Slow) return (L.T("hx.readySlow"), StatusLevel.Ok);
         return s.Hx711Ready ? (L.T("hx.ready"), StatusLevel.Ok) : (L.T("hx.notReady"), StatusLevel.Bad);
     }
 
