@@ -30,13 +30,13 @@ public sealed class ProfilesViewModel : PageViewModel
     {
         _core = core;
         _ui = ui;
-        ActivateCommand = new RelayCommand(Activate, () => Selected != null);
+        ActivateCommand = new RelayCommand(Activate, () => SelectedProfile != null);
         NewCommand = new RelayCommand(New);
-        CopyCommand = new RelayCommand(Copy, () => Selected != null);
-        RenameCommand = new RelayCommand(Rename, () => Selected != null);
-        DeleteCommand = new RelayCommand(Delete, () => Selected != null);
+        CopyCommand = new RelayCommand(Copy, () => SelectedProfile != null);
+        RenameCommand = new RelayCommand(Rename, () => SelectedProfile != null);
+        DeleteCommand = new RelayCommand(Delete, () => SelectedProfile != null);
         ImportCommand = new RelayCommand(Import);
-        ExportCommand = new RelayCommand(Export, () => Selected != null);
+        ExportCommand = new RelayCommand(Export, () => SelectedProfile != null);
         Reload();
     }
 
@@ -55,7 +55,7 @@ public sealed class ProfilesViewModel : PageViewModel
 
     public string Message { get => _message; private set => Set(ref _message, value); }
 
-    public ProfileItem? Selected
+    public ProfileItem? SelectedProfile
     {
         get => _selected;
         set
@@ -105,7 +105,7 @@ public sealed class ProfilesViewModel : PageViewModel
         Items.Clear();
         foreach (var p in _core.Profiles.Profiles)
             Items.Add(new ProfileItem(p.Name) { IsActive = ReferenceEquals(p, _core.Profiles.Active) });
-        Selected = Items.FirstOrDefault(i => string.Equals(i.Name, keep, StringComparison.OrdinalIgnoreCase)) ?? Items.FirstOrDefault();
+        SelectedProfile = Items.FirstOrDefault(i => string.Equals(i.Name, keep, StringComparison.OrdinalIgnoreCase)) ?? Items.FirstOrDefault();
     }
 
     public override void OnProfileChanged() => Reload();
@@ -124,7 +124,7 @@ public sealed class ProfilesViewModel : PageViewModel
         if (string.IsNullOrWhiteSpace(name)) return;
         var p = _core.Profiles.Create(name);
         Reload();
-        Selected = Items.FirstOrDefault(i => i.Name == p.Name);
+        SelectedProfile = Items.FirstOrDefault(i => i.Name == p.Name);
     }
 
     private void Copy()
@@ -136,7 +136,7 @@ public sealed class ProfilesViewModel : PageViewModel
         {
             var p = _core.Profiles.Copy(_selected.Name, name);
             Reload();
-            Selected = Items.FirstOrDefault(i => i.Name == p.Name);
+            SelectedProfile = Items.FirstOrDefault(i => i.Name == p.Name);
         }
         catch (Exception ex) { Message = ex.Message; }
     }
@@ -155,7 +155,7 @@ public sealed class ProfilesViewModel : PageViewModel
         if (_core.Profiles.Active.Name == newName) { _core.Settings.ActiveProfile = newName; _core.SaveSettings(); _core.RaiseProfileChanged(); }
         Message = "";
         Reload();
-        Selected = Items.FirstOrDefault(i => i.Name == newName);
+        SelectedProfile = Items.FirstOrDefault(i => i.Name == newName);
     }
 
     private void Delete()
