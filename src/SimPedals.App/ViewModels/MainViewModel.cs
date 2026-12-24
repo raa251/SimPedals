@@ -42,6 +42,11 @@ public sealed class MainViewModel : ObservableObject
     public StatusChip Hx711 { get; }
     public StatusChip Telemetry { get; }
 
+    /// <summary>Kompakte Pedalanzeige im Kopfbereich, auf jeder Seite sichtbar.</summary>
+    public PedalGaugeViewModel Gas { get; } = new("gauge.gas");
+    public PedalGaugeViewModel Brake { get; } = new("gauge.brake");
+    public PedalGaugeViewModel Clutch { get; } = new("gauge.clutch");
+
     public PageViewModel? SelectedPage
     {
         get => _selectedPage;
@@ -76,6 +81,9 @@ public sealed class MainViewModel : ObservableObject
             _languageDirty = false;
             foreach (var chip in Chips) chip.LanguageChanged();
             foreach (var page in Pages) page.OnLanguageChanged();
+            Gas.LanguageChanged();
+            Brake.LanguageChanged();
+            Clutch.LanguageChanged();
             _lastNotices = null;
             Raise(nameof(Pages));
         }
@@ -86,6 +94,11 @@ public sealed class MainViewModel : ObservableObject
         Hx711.Update(StatusFormatter.Hx711(s));
         Telemetry.Update(StatusFormatter.Telemetry(s));
         ProfileText = Loc.Instance.T("profile.active", s.ActiveProfile);
+
+        var live = s.HasPedalData;
+        Gas.Update(live, s.GasPercent, "", "", "");
+        Brake.Update(live && s.Hx711Ready, s.BrakePercent, "", "", "");
+        Clutch.Update(live && s.ClutchPresent && _core.Profiles.Active.ClutchEnabled, s.ClutchPercent, "", "", "");
 
         if (!ReferenceEquals(s.Notices, _lastNotices))
         {

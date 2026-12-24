@@ -65,11 +65,48 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
+            <!-- Pedale: immer sichtbar -->
+            <Border Grid.Row="0" Style="{StaticResource Card}" Padding="12,8" Margin="0,0,0,8">
+                <UniformGrid Columns="3">
+                <Grid DataContext="{Binding Gas}" Margin="0,0,16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="PedalName"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ProgressBar Grid.Column="1" Style="{StaticResource GasBar}" Height="8" Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding PercentText}" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+                <Grid DataContext="{Binding Brake}" Margin="0,0,16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="PedalName"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ProgressBar Grid.Column="1" Style="{StaticResource BrakeBar}" Height="8" Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding PercentText}" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+                <Grid DataContext="{Binding Clutch}" Margin="0,0,16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="PedalName"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ProgressBar Grid.Column="1" Style="{StaticResource ClutchBar}" Height="8" Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding PercentText}" FontWeight="SemiBold" TextAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+                </UniformGrid>
+            </Border>
+
             <!-- Statusleiste -->
-            <ItemsControl Grid.Row="0" ItemsSource="{Binding Chips}" Margin="0,0,0,12">
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding Chips}" Margin="0,0,0,12">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel Orientation="Horizontal"/>
@@ -89,7 +126,7 @@
             </ItemsControl>
 
             <!-- Warnungen / Hinweise -->
-            <ItemsControl Grid.Row="1" ItemsSource="{Binding Notices}"
+            <ItemsControl Grid.Row="2" ItemsSource="{Binding Notices}"
                           Visibility="{Binding HasNotices, Converter={StaticResource BoolToVis}}" Margin="0,0,0,6">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -100,7 +137,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <ContentControl Grid.Row="2" Content="{Binding SelectedPage}"/>
+            <ContentControl Grid.Row="3" Content="{Binding SelectedPage}"/>
         </Grid>
     </Grid>
 </Window>
