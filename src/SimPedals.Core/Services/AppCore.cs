@@ -6,6 +6,7 @@ using SimPedals.Core.Logging;
 using SimPedals.Core.Models;
 using SimPedals.Core.Calibration;
 using SimPedals.Core.Profiles;
+using SimPedals.Core.Scope;
 using SimPedals.Core.SerialCommunication;
 using SimPedals.Core.Settings;
 using SimPedals.Core.Telemetry;
@@ -87,6 +88,10 @@ public sealed class AppCore : IDisposable
 
     private TaskCompletionSource<DeviceConfig>? _configWaiter;
 
+    private readonly float[] _sample = new float[ScopeSignals.Count];
+    private DeviceTelemetry? _lastPacket;
+    private float _packetInterval = float.NaN;
+
     public AppCore(
         AppPaths? paths = null,
         ISerialTransportFactory? serialFactory = null,
@@ -125,6 +130,12 @@ public sealed class AppCore : IDisposable
 
     public PedalSnapshot Snapshot => _snapshot;
 
+    /// <summary>Dauerhafte Signalaufzeichnung fuer die Scope-Ansicht (laeuft unabhaengig von der Oberflaeche).</summary>
+    public ScopeRecorder Scope { get; } = new();
+
+    /// <summary>Setzt eine Markierung zum aktuellen Zeitpunkt in die Aufzeichnung.</summary>
+    public void AddScopeMarker() => Scope.AddMarker(_clock.Elapsed.TotalSeconds);
+
     /// <summary>Werte oder Auswahl des aktiven Profils haben sich geaendert (auf dem UI-Thread, falls beim Erzeugen vorhanden).</summary>
     public event Action? ProfileChanged;
 
@@ -143,6 +154,7 @@ public sealed class AppCore : IDisposable
         Profiles.ActiveChanged += OnActiveProfileChanged;
         Profiles.Load(Settings.ActiveProfile);
 
+        Scope.SetHistory(Settings.ScopeHistoryMinutes);
         ApplyDeviceOptions();
         Device.SessionStarted += OnSessionStarted;
         Device.ConfigReceived += OnConfigReceived;
@@ -428,6 +440,10 @@ public sealed class AppCore : IDisposable
             if (device.ClutchPresent && profile.ClutchEnabled) clutch = PedalProcessor.Apply(profile.Clutch, device.ClutchRaw);
         }
 
+        var gasCalibrated = gas;
+        var brakeCalibrated = brake;
+        var clutchCalibrated = clutch;
+
         Configure(_fGas, profile.Filter);
         Configure(_fBrake, profile.Filter);
         Configure(_fClutch, profile.Filter);
@@ -462,6 +478,8 @@ public sealed class AppCore : IDisposable
             NowSeconds: now);
         var motors = Haptics.Compute(profile.Haptics, hin);
         Device.SetMotors(motors.Brake.Value, motors.Gas.Value, motors.Clutch.Value);
+
+        Record(now, device, fresh, brakeValid, gasCalibrated, brakeCalibrated, clutchCalibrated, frame, motors, tel);
 
         if (now - _noticesAt > 0.1)
         {
@@ -500,6 +518,75 @@ public sealed class AppCore : IDisposable
             Notices = _notices,
             ParseErrors = Device.ParseErrors,
         };
+    }
+
+    /// <summary>Ein Messpunkt fuer die Scope-Ansicht. Nicht vorhandene Werte bleiben NaN (Luecke im Diagramm).</summary>
+    private void Record(double now, DeviceTelemetry? device, bool fresh, bool brakeValid,
+        double gasCalibrated, double brakeCalibrated, double? clutchCalibrated,
+        AxisFrame frame, HapticOutput motors, TelemetrySnapshot tel)
+    {
+        var v = _sample;
+        Array.Fill(v, float.NaN);
+        var clutchPresent = fresh && device is { ClutchPresent: true };
+
+        if (device == null)
+        {
+            _lastPacket = null;
+            _packetInterval = float.NaN;
+        }
+        else
+        {
+            if (!ReferenceEquals(device, _lastPacket))
+            {
+                if (_lastPacket != null) _packetInterval = (float)(device.ReceivedUtc - _lastPacket.ReceivedUtc).TotalMilliseconds;
+                _lastPacket = device;
+            }
+            Set(ScopeSignal.DataAge, Device.TelemetryAge.TotalMilliseconds);
+            Set(ScopeSignal.PacketInterval, _packetInterval);
+            Set(ScopeSignal.DataRate, Device.TelemetryRateHz);
+        }
+
+        if (fresh && device != null)
+        {
+            Set(ScopeSignal.GasRaw, device.GasRaw);
+            Set(ScopeSignal.GasCalibrated, gasCalibrated * 100);
+            if (brakeValid)
+            {
+                Set(ScopeSignal.BrakeRaw, device.BrakeRaw);
+                Set(ScopeSignal.BrakeKg, device.BrakeKg);
+                Set(ScopeSignal.BrakeCalibrated, brakeCalibrated * 100);
+            }
+            if (clutchPresent) Set(ScopeSignal.ClutchRaw, device.ClutchRaw);
+            if (clutchCalibrated is { } cc) Set(ScopeSignal.ClutchCalibrated, cc * 100);
+        }
+
+        Set(ScopeSignal.GasOutput, frame.Gas * 100);
+        Set(ScopeSignal.BrakeOutput, frame.Brake * 100);
+        if (frame.Clutch is { } clutchOut) Set(ScopeSignal.ClutchOutput, clutchOut * 100);
+        Set(ScopeSignal.MotorBrake, motors.Brake.Value);
+        Set(ScopeSignal.MotorGas, motors.Gas.Value);
+        Set(ScopeSignal.MotorClutch, motors.Clutch.Value);
+
+        var receiving = tel is { State: TelemetryState.Receiving, Data: not null };
+        if (receiving)
+        {
+            var d = tel.Data!;
+            Set(ScopeSignal.GameGas, d.Gas * 100);
+            Set(ScopeSignal.GameBrake, d.Brake * 100);
+            Set(ScopeSignal.GameClutch, d.Clutch * 100);
+            if (d.AbsActive is { } abs) Set(ScopeSignal.GameAbs, abs ? (d.AbsStrength ?? 1) * 100 : 0);
+            if (d.TcActive is { } tc) Set(ScopeSignal.GameTc, tc ? (d.TcStrength ?? 1) * 100 : 0);
+            Set(ScopeSignal.GameSpeed, d.SpeedKmh);
+            Set(ScopeSignal.GameGear, d.Gear);
+            Set(ScopeSignal.GameWheelSlip, d.WheelSlip);
+        }
+
+        Scope.Add(now, v, new ScopeFlags(Device.IsConnected, device?.Hx711Ready ?? false, IsSlowHx711(device), receiving));
+
+        void Set(ScopeSignal signal, double? value)
+        {
+            if (value is { } x) v[(int)signal] = (float)x;
+        }
     }
 
     private static void Configure(AxisFilter f, FilterSettings s)

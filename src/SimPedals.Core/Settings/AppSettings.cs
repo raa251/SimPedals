@@ -30,6 +30,15 @@ public sealed class AppSettings
 
     /// <summary>Beim Verbinden die PC-Konfiguration an den ESP32 senden.</summary>
     public bool SyncConfigOnConnect { get; set; } = true;
+
+    // ---- Scope-Ansicht ----
+    /// <summary>Laenge der Aufzeichnung im Speicher (Minuten, 0.1..60).</summary>
+    public double ScopeHistoryMinutes { get; set; } = 10;
+
+    /// <summary>Eingeblendete Signale (Namen); null = Standardauswahl.</summary>
+    public List<string>? ScopeVisibleSignals { get; set; }
+    public double ScopeLaneHeight { get; set; } = 110;
+    public bool ScopeAutoScale { get; set; } = true;
 }
 
 /// <summary>Datenordner: %APPDATA%\SimPedals (ueberschreibbar fuer Tests).</summary>
