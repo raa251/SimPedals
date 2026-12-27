@@ -100,6 +100,22 @@ Daten liegen in `%APPDATA%\SimPedals` (`settings.json`, `profiles\*.json`, `logs
 
 Pedale im Spiel zuweisen: [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md).
 
+## Scope / Aufzeichnung
+
+Alle Signale werden ab Programmstart laufend im Speicher aufgezeichnet (Standard 10 Minuten, wählbar 5 bis 60), auch wenn eine andere Seite offen ist. Jedes Signal hat ein eigenes Diagramm, alle teilen sich eine Zeitachse.
+
+| Aktion | Bedienung |
+|---|---|
+| Anhalten / weiter live | Schaltfläche *Halt* oder Leertaste. Die Aufzeichnung läuft im Hintergrund weiter. |
+| Zoomen | Mausrad, *Zoom +/−*, *1 s / 10 s / 1 min / Alles* |
+| Verschieben | Ziehen oder Pfeiltasten; Umschalt+Mausrad scrollt durch die Diagramme |
+| Messen | Klick = Punkt A, Rechtsklick = Punkt B: Δt, Differenz je Signal, Statistik A bis B (min, max, Mittel, Spitze-Spitze, σ) |
+| Markieren | *Markierung setzen* oder Taste M |
+| Fehler einfangen | *Bei Fehler automatisch anhalten*: hält 2 s nach Verbindungsverlust, Datenlücke (>100 ms), HX711-Ausfall, Signalspitze oder Telemetrieausfall |
+| Sichern | CSV-Export (Ausschnitt oder alles, mit Excel lesbar) und erneutes Laden |
+
+Zum Eingrenzen von Störungen *Rohwert*, *kalibriert* (vor Glättung und Spitzenfilter) und *Ausgang* desselben Pedals zusammen einblenden. Die Diagnose-Signale *Datenalter*, *Paketabstand* und *Datenrate* zeigen Probleme der USB-Verbindung.
+
 ## Sicherheit
 
 - Verbindungsverlust → alle Motoren aus, `stop` wird gesendet.

@@ -245,5 +245,76 @@ set.log | Fehlerprotokoll | Error log
 set.openLogs | Protokollordner oeffnen | Open log folder
 set.openData | Datenordner oeffnen | Open data folder
 set.version | Version | Version
+
+# --- Scope ---
+nav.scope | Scope / Aufzeichnung | Scope / recording
+scope.hold | ⏸ Halt | ⏸ Hold
+scope.live | ▶ Live | ▶ Live
+scope.stateLive | LIVE - Aufzeichnung laeuft | LIVE - recording
+scope.stateHeld | ANGEHALTEN - Aufzeichnung laeuft im Hintergrund weiter | ON HOLD - recording continues in the background
+scope.stateTrigger | ANGEHALTEN durch Ereignis: {0} | ON HOLD by event: {0}
+scope.stateFile | Geladene Datei: {0} | Loaded file: {0}
+scope.marker | Markierung setzen | Add marker
+scope.trigger | Bei Fehler automatisch anhalten | Hold automatically on fault
+scope.autoScale | Y automatisch | Auto Y
+scope.laneHeight | Hoehe | Height
+scope.zoomIn | Zoom + | Zoom +
+scope.zoomOut | Zoom − | Zoom −
+scope.all | Alles | All
+scope.clear | Aufzeichnung loeschen | Clear recording
+scope.clearConfirm | Die gesamte Aufzeichnung loeschen? | Delete the whole recording?
+scope.export | Ausschnitt exportieren | Export range
+scope.exportAll | Alles exportieren | Export all
+scope.import | Datei laden | Load file
+scope.csvName | CSV-Datei | CSV file
+scope.history | Speicher (min) | Memory (min)
+scope.fileError | Datei konnte nicht verarbeitet werden: {0} | Could not process file: {0}
+scope.signals | Signale | Signals
+scope.defaults | Standard | Default
+scope.showAll | Alle | All
+scope.hideAll | Keine | None
+scope.events | Ereignisse | Events
+scope.help | Mausrad = Zoom · Umschalt+Rad = scrollen · Ziehen = verschieben · Klick = Messpunkt A · Rechtsklick = B · Doppelklick = A/B loeschen · Leertaste = Halt · M = Markierung | Wheel = zoom · Shift+wheel = scroll · Drag = pan · Click = point A · Right click = B · Double click = clear A/B · Space = hold · M = marker
+scope.noSignals | Keine Signale eingeblendet | No signals selected
+scope.window | Fenster {0} | Window {0}
+scope.statsAB | Statistik: A bis B | Statistics: A to B
+scope.statsVisible | Statistik: sichtbarer Bereich | Statistics: visible range
+scope.group.Input | Eingaenge (ESP32) | Inputs (ESP32)
+scope.group.Calibrated | Kalibriert (vor Filter) | Calibrated (before filter)
+scope.group.Output | Ausgang Gamecontroller | Game controller output
+scope.group.Motor | Ausgang Motoren | Motor output
+scope.group.Game | Spiel-Telemetrie | Game telemetry
+scope.group.Diagnostics | Diagnose | Diagnostics
+scope.sig.GasRaw | Gas Rohwert | Throttle raw
+scope.sig.BrakeRaw | Bremse Rohwert | Brake raw
+scope.sig.ClutchRaw | Kupplung Rohwert | Clutch raw
+scope.sig.BrakeKg | Bremskraft | Brake force
+scope.sig.GasCalibrated | Gas kalibriert | Throttle calibrated
+scope.sig.BrakeCalibrated | Bremse kalibriert | Brake calibrated
+scope.sig.ClutchCalibrated | Kupplung kalibriert | Clutch calibrated
+scope.sig.GasOutput | Gas Ausgang | Throttle output
+scope.sig.BrakeOutput | Bremse Ausgang | Brake output
+scope.sig.ClutchOutput | Kupplung Ausgang | Clutch output
+scope.sig.MotorBrake | Motor Bremse | Brake motor
+scope.sig.MotorGas | Motor Gas | Throttle motor
+scope.sig.MotorClutch | Motor Kupplung | Clutch motor
+scope.sig.GameGas | Spiel: Gas | Game: throttle
+scope.sig.GameBrake | Spiel: Bremse | Game: brake
+scope.sig.GameClutch | Spiel: Kupplung | Game: clutch
+scope.sig.GameAbs | Spiel: ABS | Game: ABS
+scope.sig.GameTc | Spiel: TC | Game: TC
+scope.sig.GameSpeed | Spiel: Geschwindigkeit | Game: speed
+scope.sig.GameGear | Spiel: Gang (Rohwert) | Game: gear (raw)
+scope.sig.GameWheelSlip | Spiel: Radschlupf | Game: wheel slip
+scope.sig.DataAge | Datenalter | Data age
+scope.sig.PacketInterval | Paketabstand | Packet interval
+scope.sig.DataRate | Datenrate | Data rate
+scope.event.ConnectionLost | Verbindung verloren | Connection lost
+scope.event.ConnectionRestored | Verbindung wieder da | Connection restored
+scope.event.DataGap | Datenluecke | Data gap
+scope.event.Hx711NotReady | HX711 nicht bereit | HX711 not ready
+scope.event.Spike | Signalspitze | Signal spike
+scope.event.TelemetryLost | Spieltelemetrie weg | Game telemetry lost
+scope.event.Marker | Markierung | Marker
 """;
 }
