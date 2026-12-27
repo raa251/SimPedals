@@ -71,7 +71,7 @@ public sealed class SettingsViewModel : PageViewModel
     public string Firmware { get => _firmware; private set => Set(ref _firmware, value); }
     public string LogText { get => _logText; private set => Set(ref _logText, value); }
     public string Message { get => _message; private set => Set(ref _message, value); }
-    public string Version { get; } = typeof(SettingsViewModel).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+    public string Version => AppVersion.Text;
 
     private void RefreshPorts()
     {

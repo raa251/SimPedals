@@ -7,6 +7,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>12.0</LangVersion>
+    <!-- Bei jeder neuen Funktion erhoehen; der Git-Commit wird beim Bauen automatisch angehaengt -->
+    <Version>1.1.0</Version>
     <RootNamespace>SimPedals.App</RootNamespace>
     <AssemblyName>SimPedals</AssemblyName>
     <!-- vJoyInterface.dll ist 64 Bit -->

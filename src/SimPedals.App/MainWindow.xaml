@@ -50,6 +50,7 @@
                     <TextBlock Text="SimPedals" FontSize="22" FontWeight="Bold"/>
                     <TextBlock Style="{StaticResource Muted}" Text="{Binding ProfileText}" Margin="0,4,0,0"/>
                 </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Text="{Binding VersionText, Mode=OneWay}" FontSize="11" Margin="8,8,8,0"/>
                 <ItemsControl ItemsSource="{Binding Pages}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>

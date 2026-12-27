@@ -35,6 +35,7 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public IReadOnlyList<PageViewModel> Pages { get; }
+    public string VersionText { get; } = "v" + AppVersion.Text;
     public IReadOnlyList<StatusChip> Chips { get; }
     public StatusChip Esp32 { get; }
     public StatusChip Port { get; }
