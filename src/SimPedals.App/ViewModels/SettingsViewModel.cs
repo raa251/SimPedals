@@ -61,6 +61,7 @@ public sealed class SettingsViewModel : PageViewModel
     public bool AutoConnect { get => _s.AutoConnect; set { _s.AutoConnect = value; Raise(); } }
     public bool StartWithWindows { get => _s.StartWithWindows; set { _s.StartWithWindows = value; Raise(); } }
     public bool StartMinimized { get => _s.StartMinimized; set { _s.StartMinimized = value; Raise(); } }
+    public bool CloseToTray { get => _s.CloseToTray; set { _s.CloseToTray = value; Raise(); } }
     public string Language { get => _s.Language; set { _s.Language = value; Raise(); } }
     public bool DarkTheme { get => _s.DarkTheme; set { _s.DarkTheme = value; Raise(); } }
     public double TelemetryHz { get => Math.Round(_s.TelemetryHz); set { _s.TelemetryHz = Math.Clamp(value, 5, 200); Raise(); } }

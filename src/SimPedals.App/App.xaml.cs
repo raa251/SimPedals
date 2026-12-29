@@ -13,6 +13,11 @@ public partial class App : Application
     private Mutex? _singleInstance;
     private AppCore? _core;
     private int _unhandledCount;
+    private TrayIcon? _tray;
+    private MainWindow? _window;
+    private EventWaitHandle? _showRequest;
+    private RegisteredWaitHandle? _showWait;
+    private bool _exiting;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -34,9 +39,11 @@ public partial class App : Application
 
         // Zwei Instanzen wuerden um COM-Port und vJoy-Geraet konkurrieren.
         _singleInstance = new Mutex(true, @"Local\SimPedals.SingleInstance", out var isFirst);
+        // Ein zweiter Start (z. B. Desktop-Verknuepfung) holt das Fenster der laufenden Instanz nach vorne.
+        _showRequest = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\SimPedals.Show");
         if (!isFirst)
         {
-            MessageBox.Show("SimPedals läuft bereits.\nSimPedals is already running.", "SimPedals", MessageBoxButton.OK, MessageBoxImage.Information);
+            _showRequest.Set();
             Shutdown();
             return;
         }
@@ -53,8 +60,19 @@ public partial class App : Application
 
             var main = new MainViewModel(_core, PageFactory.Create(_core, services));
             var window = new MainWindow(main);
-            if (_core.Settings.StartMinimized) window.WindowState = WindowState.Minimized;
-            window.Show();
+            _window = window;
+            _tray = new TrayIcon(ShowWindow, ExitApplication);
+            window.Closing += OnWindowClosing;
+            _showWait = ThreadPool.RegisterWaitForSingleObject(_showRequest,
+                (_, _) => Dispatcher.BeginInvoke(ShowWindow), null, Timeout.Infinite, executeOnlyOnce: false);
+
+            // Im Hintergrund starten: nur das Tray-Symbol, ohne Fenster
+            if (!_core.Settings.StartMinimized) window.Show();
+            else if (!_core.Settings.CloseToTray)
+            {
+                window.WindowState = WindowState.Minimized;
+                window.Show();
+            }
         }
         catch (Exception ex)
         {
@@ -64,8 +82,41 @@ public partial class App : Application
         }
     }
 
+    private void ShowWindow()
+    {
+        if (_window == null || _exiting) return;
+        _window.Show();
+        if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
+        _window.Activate();
+    }
+
+    private void OnWindowClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (_exiting || _core is not { Settings.CloseToTray: true }) return;
+        e.Cancel = true;
+        _window?.Hide();
+        _tray?.ShowHintOnce();
+    }
+
+    private void ExitApplication()
+    {
+        _exiting = true;
+        Shutdown();
+    }
+
+    /// <summary>Abmelden/Herunterfahren darf nicht am Tray-Verhalten haengen bleiben.</summary>
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        _exiting = true;
+        base.OnSessionEnding(e);
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
+        _showWait?.Unregister(null);
+        _showRequest?.Dispose();
+        _tray?.Dispose();
+
         try { _core?.Dispose(); }
         catch { /* Beenden darf nicht scheitern */ }
 

@@ -13,6 +13,9 @@ public sealed class AppSettings
     public bool StartWithWindows { get; set; }
     public bool StartMinimized { get; set; }
 
+    /// <summary>Beim Schliessen des Fensters im Systemtray weiterlaufen.</summary>
+    public bool CloseToTray { get; set; } = true;
+
     /// <summary>"de" oder "en".</summary>
     public string Language { get; set; } = "de";
     public bool DarkTheme { get; set; } = true;

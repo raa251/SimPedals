@@ -60,6 +60,7 @@
                     <CheckBox Content="{l:L set.dark}" IsChecked="{Binding DarkTheme, Mode=TwoWay}" Margin="0,6,0,0"/>
                     <CheckBox Content="{l:L set.startWithWindows}" IsChecked="{Binding StartWithWindows, Mode=TwoWay}" Margin="0,4,0,0"/>
                     <CheckBox Content="{l:L set.startMinimized}" IsChecked="{Binding StartMinimized, Mode=TwoWay}" Margin="0,4,0,0"/>
+                    <CheckBox Content="{l:L set.closeToTray}" IsChecked="{Binding CloseToTray, Mode=TwoWay}" Margin="0,4,0,0"/>
 
                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                         <Button Content="{l:L set.apply}" Command="{Binding ApplyCommand}" Style="{StaticResource AccentButton}"/>

@@ -100,6 +100,14 @@ Daten liegen in `%APPDATA%\SimPedals` (`settings.json`, `profiles\*.json`, `logs
 
 Pedale im Spiel zuweisen: [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md).
 
+## Autostart und Systemtray
+
+Unter *Einstellungen* (danach *Übernehmen*):
+
+- **Mit Windows starten**: Start bei der Anmeldung.
+- **Im Hintergrund starten**: nur das Tray-Symbol, kein Fenster.
+- **Beim Schließen in den Systemtray** (Standard: an): Das X blendet das Fenster nur aus, Pedale und Motoren laufen weiter. Beenden per Rechtsklick auf das Tray-Symbol.
+
 ## Scope / Aufzeichnung
 
 Alle Signale werden ab Programmstart laufend im Speicher aufgezeichnet (Standard 10 Minuten, wählbar 5 bis 60), auch wenn eine andere Seite offen ist. Jedes Signal hat ein eigenes Diagramm, alle teilen sich eine Zeitachse.

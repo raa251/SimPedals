@@ -4,17 +4,25 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <!-- nur fuer das Tray-Symbol (NotifyIcon) -->
+    <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>12.0</LangVersion>
     <!-- Bei jeder neuen Funktion erhoehen; der Git-Commit wird beim Bauen automatisch angehaengt -->
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <RootNamespace>SimPedals.App</RootNamespace>
     <AssemblyName>SimPedals</AssemblyName>
     <!-- vJoyInterface.dll ist 64 Bit -->
     <PlatformTarget>x64</PlatformTarget>
     <ApplicationIcon />
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- sonst kollidieren Application, MessageBox, Button usw. mit WPF -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\SimPedals.Core\SimPedals.Core.csproj" />

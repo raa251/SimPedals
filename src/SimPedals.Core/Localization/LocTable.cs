@@ -239,6 +239,10 @@ set.telemetryHz | Telemetrie-Frequenz | Telemetry rate
 set.dark | Dunkles Design | Dark theme
 set.startWithWindows | Mit Windows starten | Start with Windows
 set.startMinimized | Im Hintergrund starten | Start in background
+set.closeToTray | Beim Schliessen in den Systemtray | Close to system tray
+tray.open | Oeffnen | Open
+tray.exit | Beenden | Exit
+tray.hint | SimPedals laeuft im Hintergrund weiter. Beenden per Rechtsklick auf das Symbol. | SimPedals keeps running in the background. Right-click the icon to exit.
 set.apply | Uebernehmen | Apply
 set.applied | Einstellungen uebernommen | Settings applied
 set.log | Fehlerprotokoll | Error log
