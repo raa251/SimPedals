@@ -9,10 +9,12 @@ Telemetrie, 50 Hz:
 
 ```json
 {"type":"telemetry","gasRaw":2100,"gasAxis":500,"clutchRaw":1800,"clutchPresent":true,"clutchAxis":700,
- "brakeRaw":50000,"brakeKg":12.5,"brakeAxis":650,"hx711Ready":true,"hx711Rate":80}
+ "brakeRaw":50000,"brakeKg":12.5,"brakeAxis":650,"hx711Ready":true,"hx711Rate":80,"seq":1234,"ms":56789}
 ```
 
 `hx711Ready` ist `true`, solange in den letzten 500 ms ein neuer Wert kam. `hx711Rate` (optional) ist die gemessene Abtastrate in Hz; unter 40 Hz zeigt die App einen Hinweis, keinen Fehler.
+
+`seq` (Paketzähler) und `ms` (`millis()` beim Senden) sind optional und dienen der Diagnose von Datenlücken im Scope.
 
 Konfiguration als Antwort auf `getConfig` (Felder wie im `config`-Befehl; Pflichtfelder: `gasMin`, `gasMax`, `brakeMin`, `brakeMax`).
 Eine Nachricht mit `fw`, `firmware` oder `version` wird als Firmware-Version angezeigt.

@@ -165,3 +165,17 @@ public class CommandTests
         Assert.Equal(987.5, back.LoadcellCountsPerKg, 3);
     }
 }
+
+public class TelemetryCounterTests
+{
+    [Theory]
+    [InlineData("{\"type\":\"telemetry\",\"gasRaw\":1,\"brakeRaw\":2,\"seq\":7,\"ms\":1234}", 7, 1234)]
+    [InlineData("{\"type\":\"telemetry\",\"gasRaw\":1,\"brakeRaw\":2}", -1, -1)]
+    public void SequenceAndDeviceTimeAreOptional(string line, long sequence, long ms)
+    {
+        Assert.True(JsonLineParser.TryParse(line, DateTime.UtcNow, out var message, out _));
+        var t = Assert.IsType<TelemetryMessage>(message).Telemetry;
+        Assert.Equal(sequence, t.Sequence);
+        Assert.Equal(ms, t.DeviceMs);
+    }
+}

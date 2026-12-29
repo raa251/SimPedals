@@ -87,7 +87,8 @@ public static class JsonLineParser
 
         var hx711Rate = TryDouble(root, "hx711Rate", out var rate) && rate > 0 ? rate : 0;
 
-        message = new TelemetryMessage(new DeviceTelemetry(gasRaw, gasAxis, clutchRaw, clutchPresent, clutchAxis, brakeRaw, brakeKg, brakeAxis, hx711Ready, nowUtc, hx711Rate));
+        message = new TelemetryMessage(new DeviceTelemetry(gasRaw, gasAxis, clutchRaw, clutchPresent, clutchAxis, brakeRaw, brakeKg, brakeAxis, hx711Ready, nowUtc, hx711Rate,
+            TryCounter(root, "seq"), TryCounter(root, "ms")));
         return true;
     }
 
@@ -141,6 +142,9 @@ public static class JsonLineParser
             return double.TryParse(v.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out value) && double.IsFinite(value);
         return false;
     }
+
+    private static long TryCounter(JsonElement root, string name) =>
+        TryDouble(root, name, out var d) && d >= 0 && d <= uint.MaxValue ? (long)d : -1;
 
     private static bool TryInt(JsonElement root, string name, out int value)
     {

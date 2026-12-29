@@ -14,7 +14,7 @@ public enum ScopeSignal
     // Spiel-Telemetrie
     GameGas, GameBrake, GameClutch, GameAbs, GameTc, GameSpeed, GameGear, GameWheelSlip,
     // Diagnose
-    DataAge, PacketInterval, DataRate,
+    DataAge, PacketInterval, DataRate, LinesPerRead, DeviceInterval, LostPackets,
 }
 
 public enum ScopeGroup { Input, Calibrated, Output, Motor, Game, Diagnostics }
@@ -61,6 +61,9 @@ public static class ScopeSignals
         new(ScopeSignal.DataAge, ScopeGroup.Diagnostics, "ms", 0, 200, 0, false),
         new(ScopeSignal.PacketInterval, ScopeGroup.Diagnostics, "ms", 0, 100, 1, false, true),
         new(ScopeSignal.DataRate, ScopeGroup.Diagnostics, "Hz", 0, 100, 1, false, true),
+        new(ScopeSignal.LinesPerRead, ScopeGroup.Diagnostics, "", 0, 10, 0, false, true),
+        new(ScopeSignal.DeviceInterval, ScopeGroup.Diagnostics, "ms", 0, 100, 0, false, true),
+        new(ScopeSignal.LostPackets, ScopeGroup.Diagnostics, "", 0, 100, 0, false, true),
     };
 
     public static ScopeSignalInfo Info(ScopeSignal s) => All[(int)s];

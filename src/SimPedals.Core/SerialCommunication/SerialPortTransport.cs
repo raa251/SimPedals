@@ -106,5 +106,7 @@ public sealed class SerialPortTransportFactory : ISerialTransportFactory
         }
     }
 
-    public ISerialTransport Create(string portName, int baudRate) => new SerialPortTransport(portName, baudRate);
+    public ISerialTransport Create(string portName, int baudRate) => OperatingSystem.IsWindows()
+        ? new Win32SerialTransport(portName, baudRate)
+        : new SerialPortTransport(portName, baudRate);
 }

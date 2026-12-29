@@ -309,6 +309,9 @@ scope.sig.GameWheelSlip | Spiel: Radschlupf | Game: wheel slip
 scope.sig.DataAge | Datenalter | Data age
 scope.sig.PacketInterval | Paketabstand | Packet interval
 scope.sig.DataRate | Datenrate | Data rate
+scope.sig.LinesPerRead | Zeilen je Lesevorgang | Lines per read
+scope.sig.DeviceInterval | Paketabstand am ESP32 | Packet interval on ESP32
+scope.sig.LostPackets | Verlorene Pakete | Lost packets
 scope.event.ConnectionLost | Verbindung verloren | Connection lost
 scope.event.ConnectionRestored | Verbindung wieder da | Connection restored
 scope.event.DataGap | Datenluecke | Data gap

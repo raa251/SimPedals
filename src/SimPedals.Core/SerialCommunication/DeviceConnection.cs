@@ -12,6 +12,8 @@ public enum ConnectionState
     Lost,         // Verbindung abgerissen, Wiederverbindung folgt
 }
 
+public readonly record struct ReceiveDiagnostics(int LinesPerRead, long DeviceIntervalMs, long LostPackets);
+
 public sealed class DeviceConnectionOptions
 {
     /// <summary>"auto" = alle COM-Ports pruefen, sonst ein fester Port (z. B. "COM5").</summary>
@@ -45,6 +47,8 @@ public sealed class DeviceConnection : IDisposable
         public TaskCompletionSource<bool> FirstMessage { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public long LastRxTimestamp;
         public volatile bool Faulted;
+        public long LastSequence = -1;
+        public long LastDeviceMs = -1;
         public string? FaultReason;
     }
 
@@ -53,7 +57,7 @@ public sealed class DeviceConnection : IDisposable
     private readonly object _sendLock = new();
 
     private CancellationTokenSource? _cts;
-    private Task? _loop;
+    private Thread? _loop;
     private volatile Link? _link;
     private volatile bool _wantConnection;
     private volatile bool _reconnectRequested;
@@ -69,6 +73,10 @@ public sealed class DeviceConnection : IDisposable
     private string? _connectedPort;
     private string? _firmware;
     private long _lastTelemetryTicks;
+    private readonly object _diagnosticsLock = new();
+    private int _maxLinesPerRead;
+    private long _maxDeviceIntervalMs;
+    private long _lostPackets;
 
     public DeviceConnection(ISerialTransportFactory factory, ILog? log = null, DeviceConnectionOptions? options = null)
     {
@@ -99,6 +107,22 @@ public sealed class DeviceConnection : IDisposable
         }
     }
 
+    /// <summary>
+    /// Empfangsdiagnose: Hoechstwerte seit dem letzten Aufruf (0 = nichts Neues) und verlorene Pakete seit
+    /// Programmstart (-1 = die Firmware sendet keinen Paketzaehler).
+    /// </summary>
+    public ReceiveDiagnostics TakeDiagnostics()
+    {
+        lock (_diagnosticsLock)
+        {
+            var result = new ReceiveDiagnostics(_maxLinesPerRead, _maxDeviceIntervalMs,
+                _link is { LastSequence: >= 0 } ? _lostPackets : -1);
+            _maxLinesPerRead = 0;
+            _maxDeviceIntervalMs = 0;
+            return result;
+        }
+    }
+
     public event Action<ConnectionState>? StateChanged;
     public event Action<DeviceTelemetry>? TelemetryReceived;
     public event Action<DeviceConfig>? ConfigReceived;
@@ -114,7 +138,9 @@ public sealed class DeviceConnection : IDisposable
         _wantConnection = Options.AutoConnect;
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
-        _loop = Task.Run(() => RunAsync(token));
+        // Eigener Thread statt ThreadPool: Keepalive und Watchdog duerfen nicht warten, wenn der Pool ausgelastet ist.
+        _loop = new Thread(() => Run(token)) { Name = "SimPedals-Serial", IsBackground = true, Priority = ThreadPriority.AboveNormal };
+        _loop.Start();
     }
 
     public void Stop()
@@ -124,7 +150,7 @@ public sealed class DeviceConnection : IDisposable
         if (cts == null) return;
         _wantConnection = false;
         cts.Cancel();
-        try { loop?.Wait(TimeSpan.FromSeconds(3)); } catch { /* ignorieren */ }
+        try { loop?.Join(TimeSpan.FromSeconds(3)); } catch { /* ignorieren */ }
         cts.Dispose();
         _cts = null;
         _loop = null;
@@ -189,14 +215,14 @@ public sealed class DeviceConnection : IDisposable
 
     // ---- Verbindungsschleife ---------------------------------------------------------------------
 
-    private async Task RunAsync(CancellationToken ct)
+    private void Run(CancellationToken ct)
     {
         while (!ct.IsCancellationRequested)
         {
             if (!_wantConnection)
             {
                 SetState(ConnectionState.Disconnected);
-                await DelaySafe(TimeSpan.FromMilliseconds(200), ct).ConfigureAwait(false);
+                Delay(TimeSpan.FromMilliseconds(200), ct);
                 continue;
             }
 
@@ -205,10 +231,10 @@ public sealed class DeviceConnection : IDisposable
             try
             {
                 SetState(ConnectionState.Searching);
-                link = await ConnectAsync(ct).ConfigureAwait(false);
+                link = Connect(ct);
                 if (link != null)
                 {
-                    await RunSessionAsync(link, ct).ConfigureAwait(false);
+                    RunSession(link, ct);
                     sessionEnded = true;
                 }
             }
@@ -228,19 +254,16 @@ public sealed class DeviceConnection : IDisposable
             if (ct.IsCancellationRequested) break;
 
             if (sessionEnded && _wantConnection) SetState(ConnectionState.Lost);
-            await DelaySafe(Options.RetryDelay, ct).ConfigureAwait(false);
+            Delay(Options.RetryDelay, ct);
         }
 
         SetState(ConnectionState.Disconnected);
     }
 
-    private static async Task DelaySafe(TimeSpan delay, CancellationToken ct)
-    {
-        try { await Task.Delay(delay, ct).ConfigureAwait(false); }
-        catch (OperationCanceledException) { /* Aufrufer prueft ct */ }
-    }
+    /// <summary>Wartet ohne ThreadPool; kehrt beim Abbruch sofort zurueck (Aufrufer prueft ct).</summary>
+    private static void Delay(TimeSpan delay, CancellationToken ct) => ct.WaitHandle.WaitOne(delay);
 
-    private async Task<Link?> ConnectAsync(CancellationToken ct)
+    private Link? Connect(CancellationToken ct)
     {
         IEnumerable<string> ports;
         var configured = Options.PortName;
@@ -275,8 +298,8 @@ public sealed class DeviceConnection : IDisposable
                 Interlocked.Exchange(ref link.LastRxTimestamp, Stopwatch.GetTimestamp());
 
                 SendLine(link, Commands.Ping);
-                var finished = await Task.WhenAny(link.FirstMessage.Task, Task.Delay(Options.ProbeTimeout, ct)).ConfigureAwait(false);
-                if (finished == link.FirstMessage.Task && !link.Faulted)
+                var answered = link.FirstMessage.Task.Wait((int)Options.ProbeTimeout.TotalMilliseconds, ct);
+                if (answered && !link.Faulted)
                 {
                     _lastGoodPort = port;
                     return link;
@@ -300,7 +323,7 @@ public sealed class DeviceConnection : IDisposable
         return null;
     }
 
-    private async Task RunSessionAsync(Link link, CancellationToken ct)
+    private void RunSession(Link link, CancellationToken ct)
     {
         _link = link;
         _connectedPort = link.Transport.PortName;
@@ -344,8 +367,7 @@ public sealed class DeviceConnection : IDisposable
                 rateStart = now;
             }
 
-            try { await Task.Delay(10, ct).ConfigureAwait(false); }
-            catch (OperationCanceledException) { reason = "Anwendung beendet"; break; }
+            Delay(TimeSpan.FromMilliseconds(10), ct);
         }
 
         _log.Warn($"Verbindung beendet: {reason}");
@@ -388,6 +410,7 @@ public sealed class DeviceConnection : IDisposable
             return;
         }
 
+        lock (_diagnosticsLock) _maxLinesPerRead = Math.Max(_maxLinesPerRead, lines.Count);
         foreach (var line in lines) HandleLine(link, line);
     }
 
@@ -412,6 +435,7 @@ public sealed class DeviceConnection : IDisposable
         switch (message)
         {
             case TelemetryMessage t:
+                Track(link, t.Telemetry);
                 _latest = t.Telemetry;
                 Interlocked.Exchange(ref _lastTelemetryTicks, Stopwatch.GetTimestamp());
                 Interlocked.Increment(ref _telemetryCounter);
@@ -423,6 +447,27 @@ public sealed class DeviceConnection : IDisposable
             case GenericMessage g:
                 if (!string.IsNullOrEmpty(g.FirmwareVersion)) _firmware = g.FirmwareVersion;
                 break;
+        }
+    }
+
+    private void Track(Link link, DeviceTelemetry t)
+    {
+        lock (_diagnosticsLock)
+        {
+            if (t.Sequence >= 0)
+            {
+                // kleinerer Zaehler = Neustart des ESP32, kein Verlust
+                if (link.LastSequence >= 0 && t.Sequence > link.LastSequence)
+                    _lostPackets += t.Sequence - link.LastSequence - 1;
+                link.LastSequence = t.Sequence;
+            }
+
+            if (t.DeviceMs >= 0)
+            {
+                if (link.LastDeviceMs >= 0 && t.DeviceMs > link.LastDeviceMs)
+                    _maxDeviceIntervalMs = Math.Max(_maxDeviceIntervalMs, t.DeviceMs - link.LastDeviceMs);
+                link.LastDeviceMs = t.DeviceMs;
+            }
         }
     }
 

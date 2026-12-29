@@ -91,4 +91,6 @@ public sealed record DeviceTelemetry(
     int BrakeAxis,
     bool Hx711Ready,
     DateTime ReceivedUtc,
-    double Hx711Rate = 0); // Hz, 0 = unbekannt
+    double Hx711Rate = 0, // Hz, 0 = unbekannt
+    long Sequence = -1,   // Paketzaehler des ESP32, -1 = unbekannt
+    long DeviceMs = -1);  // millis() des ESP32 beim Senden, -1 = unbekannt

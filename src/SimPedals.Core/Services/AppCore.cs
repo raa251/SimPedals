@@ -91,6 +91,8 @@ public sealed class AppCore : IDisposable
     private readonly float[] _sample = new float[ScopeSignals.Count];
     private DeviceTelemetry? _lastPacket;
     private float _packetInterval = float.NaN;
+    private float _linesPerRead = float.NaN;
+    private float _deviceInterval = float.NaN;
 
     public AppCore(
         AppPaths? paths = null,
@@ -533,6 +535,8 @@ public sealed class AppCore : IDisposable
         {
             _lastPacket = null;
             _packetInterval = float.NaN;
+            _linesPerRead = float.NaN;
+            _deviceInterval = float.NaN;
         }
         else
         {
@@ -544,6 +548,14 @@ public sealed class AppCore : IDisposable
             Set(ScopeSignal.DataAge, Device.TelemetryAge.TotalMilliseconds);
             Set(ScopeSignal.PacketInterval, _packetInterval);
             Set(ScopeSignal.DataRate, Device.TelemetryRateHz);
+
+            // Hoechstwert seit dem letzten Messpunkt; ohne neue Daten bleibt der alte Wert stehen
+            var diag = Device.TakeDiagnostics();
+            if (diag.LinesPerRead > 0) _linesPerRead = diag.LinesPerRead;
+            if (diag.DeviceIntervalMs > 0) _deviceInterval = diag.DeviceIntervalMs;
+            Set(ScopeSignal.LinesPerRead, _linesPerRead);
+            Set(ScopeSignal.DeviceInterval, _deviceInterval);
+            if (diag.LostPackets >= 0) Set(ScopeSignal.LostPackets, diag.LostPackets);
         }
 
         if (fresh && device != null)

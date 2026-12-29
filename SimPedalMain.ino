@@ -106,6 +106,7 @@ bool clutchCandidate = false;
 
 unsigned long clutchCandidateSince = 0;
 unsigned long lastTelemetry = 0;
+uint32_t telemetrySequence = 0;
 unsigned long lastMotorCommand = 0;
 
 int motorBrake = 0;
@@ -407,6 +408,10 @@ void sendTelemetry() {
 
   doc["type"] = "telemetry";
 
+  // Diagnose: Luecken im Zaehler = verlorene Pakete, "ms" = Sendezeitpunkt
+  doc["seq"] = telemetrySequence++;
+  doc["ms"] = millis();
+
   doc["gasRaw"] = gasRaw;
   doc["gasAxis"] = gasAxis;
 
@@ -465,7 +470,7 @@ void setup() {
 
   delay(500);
 
-  Serial.println("{\"type\":\"ready\",\"firmware\":\"1.1.0\"}");
+  Serial.println("{\"type\":\"ready\",\"firmware\":\"1.2.0\"}");
 }
 
 // ---------------- MAIN LOOP ----------------
