@@ -18,6 +18,7 @@
         <DataTemplate DataType="{x:Type vm:TelemetryViewModel}"><views:TelemetryView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ControllerViewModel}"><views:ControllerView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ScopeViewModel}"><views:ScopeView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StatisticsViewModel}"><views:StatisticsView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ProfilesViewModel}"><views:ProfilesView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView/></DataTemplate>
 

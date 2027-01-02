@@ -9,6 +9,7 @@ using SimPedals.Core.Profiles;
 using SimPedals.Core.Scope;
 using SimPedals.Core.SerialCommunication;
 using SimPedals.Core.Settings;
+using SimPedals.Core.Statistics;
 using SimPedals.Core.Telemetry;
 
 namespace SimPedals.Core.Services;
@@ -77,6 +78,7 @@ public sealed class AppCore : IDisposable
     private Thread? _outputThread;
     private volatile bool _running;
     private Timer? _autosave;
+    private double _statsSavedAt;
     private bool _timerPeriodSet;
 
     private volatile PedalSnapshot _snapshot = new();
@@ -135,6 +137,9 @@ public sealed class AppCore : IDisposable
     /// <summary>Dauerhafte Signalaufzeichnung fuer die Scope-Ansicht (laeuft unabhaengig von der Oberflaeche).</summary>
     public ScopeRecorder Scope { get; } = new();
 
+    /// <summary>Betriebsstundenzaehler und Statistik (zaehlt, solange das Programm laeuft).</summary>
+    public UsageTracker Statistics { get; } = new();
+
     /// <summary>Setzt eine Markierung zum aktuellen Zeitpunkt in die Aufzeichnung.</summary>
     public void AddScopeMarker() => Scope.AddMarker(_clock.Elapsed.TotalSeconds);
 
@@ -156,6 +161,7 @@ public sealed class AppCore : IDisposable
         Profiles.ActiveChanged += OnActiveProfileChanged;
         Profiles.Load(Settings.ActiveProfile);
 
+        Statistics.Load(Paths.StatisticsFile, m => Log.Warn(m));
         Scope.SetHistory(Settings.ScopeHistoryMinutes);
         ApplyDeviceOptions();
         Device.SessionStarted += OnSessionStarted;
@@ -171,7 +177,7 @@ public sealed class AppCore : IDisposable
         if (OperatingSystem.IsWindows()) _timerPeriodSet = TimeBeginPeriod(1) == 0;
         _outputThread = new Thread(OutputLoop) { Name = "SimPedals-Output", IsBackground = true, Priority = ThreadPriority.AboveNormal };
         _outputThread.Start();
-        _autosave = new Timer(_ => Profiles.SaveActiveIfDirty(), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
+        _autosave = new Timer(_ => Autosave(), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
 
         Device.Start();
     }
@@ -197,8 +203,25 @@ public sealed class AppCore : IDisposable
 
         Profiles.SaveActiveIfDirty();
         SaveSettings();
+        SaveStatistics();
         if (_timerPeriodSet && OperatingSystem.IsWindows()) TimeEndPeriod(1);
         Log.Info("SimPedals beendet");
+    }
+
+    // ---- Statistik ---------------------------------------------------------------------------------
+
+    private void Autosave()
+    {
+        Profiles.SaveActiveIfDirty();
+        // Statistik alle 30 s: bei einem Absturz fehlt hoechstens diese Zeit
+        if (_clock.Elapsed.TotalSeconds - _statsSavedAt >= 30) SaveStatistics();
+    }
+
+    public void SaveStatistics()
+    {
+        _statsSavedAt = _clock.Elapsed.TotalSeconds;
+        try { Statistics.Save(Paths.StatisticsFile); }
+        catch (Exception ex) { Log.Error("Statistik konnte nicht gespeichert werden", ex); }
     }
 
     // ---- Einstellungen -----------------------------------------------------------------------------
@@ -480,6 +503,18 @@ public sealed class AppCore : IDisposable
             NowSeconds: now);
         var motors = Haptics.Compute(profile.Haptics, hin);
         Device.SetMotors(motors.Brake.Value, motors.Gas.Value, motors.Clutch.Value);
+
+        Statistics.Add(new UsageSample(
+            dt, Device.IsConnected, fresh,
+            fresh ? gasCalibrated : null,
+            brakeValid ? brakeCalibrated : null,
+            clutchCalibrated,
+            brakeValid && profile.LoadcellCalibrated ? device?.BrakeKg : null,
+            motors.Brake.Value, motors.Gas.Value, motors.Clutch.Value,
+            tel.State == TelemetryState.Receiving && tel.Data is { IsLive: true },
+            tel.Data?.AbsActive == true,
+            tel.Data?.TcActive == true,
+            tel.Data?.Gear));
 
         Record(now, device, fresh, brakeValid, gasCalibrated, brakeCalibrated, clutchCalibrated, frame, motors, tel);
 

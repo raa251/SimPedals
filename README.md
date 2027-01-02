@@ -30,6 +30,18 @@ Danach nur noch manuell: vJoy installieren und konfigurieren, COM-Port bzw. Eins
 
 > Das Paket wird vom GitHub-Workflow `.github/workflows/build.yml` auf einem Windows-Server gebaut (Build, Tests, Publish). Ob dieser Workflow bereits erfolgreich durchgelaufen ist, siehe den *Actions*-Tab. Die Skripte wurden nicht auf einem echten Windows-System ausgeführt.
 
+## Betriebsstunden und Statistik (ab 1.4.0)
+
+Die Seite **Statistik** zeigt Werte für diese Sitzung, heute und gesamt:
+
+- **Betriebsstunden** (ESP32 verbunden, Daten aktuell), aktive Zeit (Pedal betätigt, plus 5 s Nachlauf), Zeit mit Spieltelemetrie, Programmlaufzeit
+- **Pedale:** Betätigungen (über 10 %, danach unter 5 %), je aktive Stunde, Vollausschläge (ab 95 %), Zeit getreten, Pedalweg in Vollhüben, mittlerer Spitzenwert und Verteilung, höchste Bremskraft (nur mit kalibrierter Loadcell)
+- **Motoren:** Laufzeit, auf Volllast umgerechnete Laufzeit, mittlere und höchste Stärke, Effekte, längster Effekt; Zähler je Motor nach einem Tausch zurücksetzbar
+- ABS-/TC-Eingriffe, Gangwechsel, Verbindungen und Abbrüche
+- Verlauf der letzten 14 Tage, CSV-Export (gespeichert werden 90 Tage)
+
+Gezählt wird nur, solange SimPedals läuft (auch im Systemtray). Gespeichert wird alle 30 s und beim Beenden in `%APPDATA%\SimPedals\statistics.json`.
+
 ## Voraussetzungen
 
 | Was | Version / Hinweis |
