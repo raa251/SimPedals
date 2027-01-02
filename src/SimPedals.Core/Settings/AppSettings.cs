@@ -53,12 +53,14 @@ public sealed class AppPaths
         ProfilesDirectory = Path.Combine(Root, "profiles");
         LogDirectory = Path.Combine(Root, "logs");
         SettingsFile = Path.Combine(Root, "settings.json");
+        StatisticsFile = Path.Combine(Root, "statistics.json");
     }
 
     public string Root { get; }
     public string ProfilesDirectory { get; }
     public string LogDirectory { get; }
     public string SettingsFile { get; }
+    public string StatisticsFile { get; }
 }
 
 /// <summary>JSON-Dateien lesen/schreiben. Beschaedigte Dateien werden gesichert statt zum Absturz zu fuehren.</summary>

@@ -323,5 +323,54 @@ scope.event.Hx711NotReady | HX711 nicht bereit | HX711 not ready
 scope.event.Spike | Signalspitze | Signal spike
 scope.event.TelemetryLost | Spieltelemetrie weg | Game telemetry lost
 scope.event.Marker | Markierung | Marker
+nav.statistics | Statistik | Statistics
+stat.since | Gezaehlt seit {0} | Counted since {0}
+stat.note | Gezaehlt wird, solange SimPedals laeuft (auch im Systemtray). | Counting runs while SimPedals is running (also in the system tray).
+stat.session | Diese Sitzung | This session
+stat.today | Heute | Today
+stat.total | Gesamt | Total
+stat.operating | Betriebsstunden | Operating hours
+stat.active | Aktiv gefahren | Active use
+stat.game | Mit Spieltelemetrie | With game telemetry
+stat.app | Programmlaufzeit | App runtime
+stat.pedals | Pedale | Pedals
+stat.gas | Gas | Throttle
+stat.brake | Bremse | Brake
+stat.clutch | Kupplung | Clutch
+stat.presses | Betaetigungen | Presses
+stat.perHour | Betaetigungen je aktive Stunde | Presses per active hour
+stat.fullPresses | Vollausschlaege (ab 95 %) | Full presses (95 % and up)
+stat.pressedTime | Zeit getreten | Time pressed
+stat.fullTime | Zeit auf Vollanschlag | Time at full travel
+stat.travel | Pedalweg (Vollhuebe) | Travel (full strokes)
+stat.avgPeak | Mittlerer Spitzenwert | Average peak
+stat.maxForce | Hoechste Bremskraft | Highest brake force
+stat.peaks | Verteilung der Spitzenwerte | Distribution of peak values
+stat.peaksHint | Wie weit wurde das Pedal je Betaetigung getreten? | How far was the pedal pressed on each press?
+stat.motors | Vibrationsmotoren | Vibration motors
+stat.motorBrake | Bremse / ABS | Brake / ABS
+stat.motorGas | Gas / TC | Throttle / TC
+stat.motorClutch | Kupplung | Clutch
+stat.runTime | Laufzeit | Run time
+stat.fullLoad | Laufzeit umgerechnet auf Volllast | Full-load equivalent
+stat.avgLevel | Mittlere Staerke | Average level
+stat.maxLevel | Hoechste Staerke | Highest level
+stat.effects | Ausgeloeste Effekte | Triggered effects
+stat.longest | Laengster Effekt | Longest effect
+stat.resetMotor | Zaehler zuruecksetzen (Motortausch) | Reset counter (motor replaced)
+stat.resetMotorConfirm | Alle Zaehler fuer den Motor "{0}" loeschen? | Delete all counters for the motor "{0}"?
+stat.events | Fahrt und Verbindung | Driving and connection
+stat.abs | ABS-Eingriffe | ABS interventions
+stat.tc | TC-Eingriffe | TC interventions
+stat.shifts | Gangwechsel | Gear shifts
+stat.connections | Verbindungen zum ESP32 | Connections to the ESP32
+stat.losses | Verbindungsabbrueche | Connection losses
+stat.days | Letzte 14 Tage | Last 14 days
+stat.daysHint | Balken = Betriebsstunden je Tag | Bars = operating hours per day
+stat.dayDetail | {0} Bremsungen | {0} brake presses
+stat.export | Tageswerte als CSV speichern | Save daily values as CSV
+stat.exported | CSV gespeichert | CSV saved
+stat.reset | Gesamte Statistik loeschen | Delete all statistics
+stat.resetConfirm | Wirklich alle Betriebsstunden und Statistiken loeschen? | Really delete all operating hours and statistics?
 """;
 }

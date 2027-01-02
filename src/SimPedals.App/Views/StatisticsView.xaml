@@ -1,0 +1,146 @@
+<UserControl x:Class="SimPedals.App.Views.StatisticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:SimPedals.App.Wpf">
+    <UserControl.Resources>
+        <DataTemplate x:Key="Row">
+            <DockPanel Margin="0,2">
+                <TextBlock DockPanel.Dock="Right" Width="130" TextAlignment="Right" Text="{Binding C}"/>
+                <TextBlock DockPanel.Dock="Right" Width="130" TextAlignment="Right" Text="{Binding B}"/>
+                <TextBlock DockPanel.Dock="Right" Width="130" TextAlignment="Right" Text="{Binding A}"/>
+                <TextBlock Text="{Binding Label}" Style="{StaticResource Muted}"/>
+            </DockPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Style="{StaticResource Title}" Text="{l:L nav.statistics}" Margin="0,0,0,4"/>
+            <TextBlock Style="{StaticResource Muted}" Text="{Binding SinceText}"/>
+            <TextBlock Style="{StaticResource Muted}" Text="{l:L stat.note}" Margin="0,0,0,12"/>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,6">
+                        <TextBlock Text="{l:L stat.total}" Style="{StaticResource Muted}" Width="130" TextAlignment="Right" DockPanel.Dock="Right"/><TextBlock Text="{l:L stat.today}" Style="{StaticResource Muted}" Width="130" TextAlignment="Right" DockPanel.Dock="Right"/><TextBlock Text="{l:L stat.session}" Style="{StaticResource Muted}" Width="130" TextAlignment="Right" DockPanel.Dock="Right"/>
+                        <TextBlock Style="{StaticResource H2}" Text="{l:L stat.operating}" Margin="0"/>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding TimeRows}" ItemTemplate="{StaticResource Row}"/>
+                </StackPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <RadioButton Style="{StaticResource ChipRadio}" GroupName="statRange" Content="{l:L stat.session}" IsChecked="{Binding ShowSession, Mode=TwoWay}"/>
+                <RadioButton Style="{StaticResource ChipRadio}" GroupName="statRange" Content="{l:L stat.today}" IsChecked="{Binding ShowToday, Mode=TwoWay}"/>
+                <RadioButton Style="{StaticResource ChipRadio}" GroupName="statRange" Content="{l:L stat.total}" IsChecked="{Binding ShowTotal, Mode=TwoWay}"/>
+            </StackPanel>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,6">
+                        <TextBlock Text="{l:L stat.clutch}" Style="{StaticResource Muted}" Width="130" TextAlignment="Right" DockPanel.Dock="Right"/><TextBlock Text="{l:L stat.brake}" Style="{StaticResource Muted}" Width="130" TextAlignment="Right" DockPanel.Dock="Right"/><TextBlock Text="{l:L stat.gas}" Style="{StaticResource Muted}" Width="130" TextAlignment="Right" DockPanel.Dock="Right"/>
+                        <TextBlock Style="{StaticResource H2}" Text="{l:L stat.pedals}" Margin="0"/>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding PedalRows}" ItemTemplate="{StaticResource Row}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Text="{l:L stat.peaks}" Margin="0"/>
+                    <TextBlock Style="{StaticResource Muted}" Text="{l:L stat.peaksHint}" Margin="0,0,0,8"/>
+                    <UniformGrid Columns="3">
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Style="{StaticResource Muted}" Text="{l:L stat.gas}" Margin="0,0,0,4"/>
+                            <ItemsControl ItemsSource="{Binding GasPeaks}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,1">
+                                            <TextBlock DockPanel.Dock="Left" Width="70" FontSize="11" Text="{Binding Label}" Style="{StaticResource Muted}"/>
+                                            <TextBlock DockPanel.Dock="Right" Width="44" FontSize="11" TextAlignment="Right" Text="{Binding Value}"/>
+                                            <ProgressBar Style="{StaticResource GasBar}" Height="7" Maximum="100" Value="{Binding Percent, Mode=OneWay}"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Style="{StaticResource Muted}" Text="{l:L stat.brake}" Margin="0,0,0,4"/>
+                            <ItemsControl ItemsSource="{Binding BrakePeaks}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,1">
+                                            <TextBlock DockPanel.Dock="Left" Width="70" FontSize="11" Text="{Binding Label}" Style="{StaticResource Muted}"/>
+                                            <TextBlock DockPanel.Dock="Right" Width="44" FontSize="11" TextAlignment="Right" Text="{Binding Value}"/>
+                                            <ProgressBar Style="{StaticResource BrakeBar}" Height="7" Maximum="100" Value="{Binding Percent, Mode=OneWay}"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Style="{StaticResource Muted}" Text="{l:L stat.clutch}" Margin="0,0,0,4"/>
+                            <ItemsControl ItemsSource="{Binding ClutchPeaks}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,1">
+                                            <TextBlock DockPanel.Dock="Left" Width="70" FontSize="11" Text="{Binding Label}" Style="{StaticResource Muted}"/>
+                                            <TextBlock DockPanel.Dock="Right" Width="44" FontSize="11" TextAlignment="Right" Text="{Binding Value}"/>
+                                            <ProgressBar Style="{StaticResource ClutchBar}" Height="7" Maximum="100" Value="{Binding Percent, Mode=OneWay}"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,6">
+                        <TextBlock Text="{l:L stat.motorClutch}" Style="{StaticResource Muted}" Width="130" TextAlignment="Right" DockPanel.Dock="Right"/><TextBlock Text="{l:L stat.motorGas}" Style="{StaticResource Muted}" Width="130" TextAlignment="Right" DockPanel.Dock="Right"/><TextBlock Text="{l:L stat.motorBrake}" Style="{StaticResource Muted}" Width="130" TextAlignment="Right" DockPanel.Dock="Right"/>
+                        <TextBlock Style="{StaticResource H2}" Text="{l:L stat.motors}" Margin="0"/>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding MotorRows}" ItemTemplate="{StaticResource Row}"/>
+                </StackPanel>
+            </Border>
+            <WrapPanel Margin="0,-4,0,12" HorizontalAlignment="Right">
+                <TextBlock Text="{l:L stat.resetMotor}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <Button Content="{l:L stat.motorBrake}" Command="{Binding ResetMotorBrakeCommand}"/>
+                <Button Content="{l:L stat.motorGas}" Command="{Binding ResetMotorGasCommand}"/>
+                <Button Content="{l:L stat.motorClutch}" Command="{Binding ResetMotorClutchCommand}" Margin="0"/>
+            </WrapPanel>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,6">
+                        <TextBlock Text="{l:L stat.total}" Style="{StaticResource Muted}" Width="130" TextAlignment="Right" DockPanel.Dock="Right"/><TextBlock Text="{l:L stat.today}" Style="{StaticResource Muted}" Width="130" TextAlignment="Right" DockPanel.Dock="Right"/><TextBlock Text="{l:L stat.session}" Style="{StaticResource Muted}" Width="130" TextAlignment="Right" DockPanel.Dock="Right"/>
+                        <TextBlock Style="{StaticResource H2}" Text="{l:L stat.events}" Margin="0"/>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding EventRows}" ItemTemplate="{StaticResource Row}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Text="{l:L stat.days}" Margin="0"/>
+                    <TextBlock Style="{StaticResource Muted}" Text="{l:L stat.daysHint}" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Days}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,2">
+                                    <TextBlock DockPanel.Dock="Left" Width="90" Text="{Binding Label}" Style="{StaticResource Muted}"/>
+                                    <TextBlock DockPanel.Dock="Right" Width="230" TextAlignment="Right" Text="{Binding Value}"/>
+                                    <ProgressBar Style="{StaticResource MotorBar}" Height="8" Maximum="100" Value="{Binding Percent, Mode=OneWay}"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <WrapPanel>
+                <Button Content="{l:L stat.export}" Command="{Binding ExportCommand}"/>
+                <Button Content="{l:L stat.reset}" Command="{Binding ResetCommand}"/>
+                <TextBlock Text="{Binding Message}" VerticalAlignment="Center"/>
+            </WrapPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
